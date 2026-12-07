@@ -13,24 +13,28 @@ enable_gms() {
     fi
 }
 
-TELEGRAM_BIN="/home/adarsh/telegram.sh/telegram"
-TELEGRAM_CHAT="-1004488597982"
-TELEGRAM_TOPIC="32"
-TELEGRAM_PROGRESS_ID=""
 tg() {
     local action="$1"
-    local -a opts=(-c "${TELEGRAM_CHAT}" -o "${TELEGRAM_TOPIC}" -H -D)
+    local chat="${TELEGRAM_CHAT:-}"
+
+    if [ -z "${TELEGRAM_TOKEN}" ] || [ -z "${chat}" ]; then
+        return 0
+    fi
+
+    local api="https://api.telegram.org/bot${TELEGRAM_TOKEN}"
 
     case "${action}" in
         escape)
             printf '%s' "$2" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'
             ;;
         send)
-            if [ -n "$3" ]; then
-                "${TELEGRAM_BIN}" "${opts[@]}" -T "$3" "$2"
-            else
-                "${TELEGRAM_BIN}" "${opts[@]}" "$2"
-            fi
+            # $2 = text, $3 = optional parse mode (html default)
+            local mode="${3:-html}"
+            curl -s -o /dev/null "${api}/sendMessage" \
+                --data-urlencode "chat_id=${chat}" \
+                --data-urlencode "text=${2}" \
+                --data-urlencode "parse_mode=${mode}" \
+                --data-urlencode "disable_web_page_preview=true"
             ;;
         warn)
             tg send "<b>Warning:</b> $(tg escape "$2")"
@@ -42,14 +46,7 @@ tg() {
             tg send "$(tg escape "$2")"$'\n'"<pre>$(tg escape "$3")</pre>"
             ;;
         status)
-            tg status-html "<b>Status:</b> $(tg escape "$2")"
-            ;;
-        status-html)
-            if [ -z "${TELEGRAM_PROGRESS_ID}" ]; then
-                TELEGRAM_PROGRESS_ID=$("${TELEGRAM_BIN}" "${opts[@]}" -p "$2")
-            else
-                "${TELEGRAM_BIN}" "${opts[@]}" -e "${TELEGRAM_PROGRESS_ID}" "$2" >/dev/null
-            fi
+            tg send "<b>Status:</b> $(tg escape "$2")"
             ;;
         status-reset)
             TELEGRAM_PROGRESS_ID=""
@@ -64,33 +61,18 @@ tg() {
 release() {
     device=${1}
     project="$(basename ${ANDROID_BUILD_TOP})"
-    sf_project_name=""
+    local gh_repo="${GH_REPO:-}"
+    local keep_releases="${KEEP_RELEASES:-5}"
     extraimages=""
-    pr_branch="los-23"
+    pr_branch="lineage-24.0"
 
-    if [[ "${device}" == "garnet" ]]; then
-        sf_project_name="garnetrandom"
-        extraimages="dtboimage recoveryimage vendorbootimage" 
-    fi
-
-    if [[ "${device}" == "peridot" ]]; then
-        sf_project_name="peridotrandom"
+    if [[ "${device}" == "X1" ]]; then
         extraimages="bootimage dtboimage initbootimage recoveryimage vendorbootimage" 
     fi
 
-    if [[ "${device}" == "onyx" ]]; then
-        sf_project_name="onyxrandom"
-        extraimages="bootimage dtboimage initbootimage recoveryimage vendorbootimage" 
-    fi
-
-    if [[ "${device}" == "zircon" ]]; then
-        sf_project_name="zirconrandom"
-        extraimages="initbootimage vendorbootimage" 
-    fi
-
-    if [ -z "${sf_project_name}" ]; then
-        echo -e "\e[31m[ERROR]\e[0m Project name is not set. Skipping release."
-        tg error "Project name is not set. Skipping release."
+    if [ -z "${gh_repo}" ]; then
+        echo -e "\e[31m[ERROR]\e[0m GH_REPO is not set (owner/repo). Skipping release."
+        tg error "GH_REPO is not set. Skipping release."
         exit 1
     fi
 
@@ -107,23 +89,16 @@ release() {
     echo -e "\e[32m[INFO]\e[0m Starting release for device: ${device} (${type} variant)"
     tg send "<b>Device:</b> $(tg escape "${device}")
 <b>Variant:</b> $(tg escape "${type}")
-<b>Project:</b> $(tg escape "${sf_project_name}")
+<b>Repo:</b> $(tg escape "${gh_repo}")
 <b>Extra images:</b> $(tg escape "${extraimages:-none}")" "Release started"
 
     tg status-reset
     tg status "Building"
 
     [[ -d "${ANDROID_BUILD_TOP}/ota" ]] && rm -rf "${ANDROID_BUILD_TOP}/ota"
-    git clone git@github.com:loonage/ota.git "${ANDROID_BUILD_TOP}/ota"
+    git clone git@github.com:Six-Labs/ota.git "${ANDROID_BUILD_TOP}/ota"
     cd "${ANDROID_BUILD_TOP}/ota"
-    git pull origin "${pr_branch}"
-
-    if git fetch origin "${pr_branch}"; then
-        git checkout -B "${pr_branch}" origin/"${pr_branch}"
-    else
-        git checkout --orphan "${pr_branch}"
-        git rm -rf ${device_variant}.json
-    fi
+    git checkout -B "${pr_branch}"
 
     breakfast "${device}"
     m installclean
@@ -203,8 +178,8 @@ release() {
         tg warn "ota-property-files missing from ${filename} metadata. Streaming updates will be unavailable."
     fi
 
-    release_url="https://sourceforge.net/projects/${sf_project_name}/files/los/${tag_name}/$(basename ${filename})/download"
-    folder_url="https://sourceforge.net/projects/${sf_project_name}/files/los/${tag_name}"
+    release_url="https://github.com/${gh_repo}/releases/download/${tag_name}/$(basename ${filename})"
+    folder_url="https://github.com/${gh_repo}/releases/tag/${tag_name}"
     ota_entry=$(jq -n \
         --argjson datetime "${datetime}" \
         --arg filename "${filename}" \
@@ -243,38 +218,13 @@ release() {
 
     git add "${device_variant}.json"
     git commit -m "${device_variant}: OTA update $(date +%F)"
-
-    if [[ $(git rev-list --count HEAD) -gt 0 ]]; then
-        pr_branch="ota-update-$(date +%Y%m%d%H%M%S)"
-        git checkout -b "${pr_branch}"
-        git push origin "${pr_branch}"
-        pr_url=$(gh pr create --base los-23 --head "${pr_branch}" --title "OTA update for ${device_variant}" --body "This PR contains the OTA update for ${device_variant}." | grep -oP 'https://github.com[^\s]+')
-
-        if [[ -n "${pr_url}" ]]; then
-            echo -e "\e[32m[INFO]\e[0m PR created for ${device_variant}: $pr_url"
-            tg status "PR opened, uploading build"
-        else
-            echo -e "\e[31m[ERROR]\e[0m Failed to retrieve PR URL. PR creation may have failed."
-            tg error "Failed to retrieve PR URL. PR creation may have failed."
-            tg code "OTA JSON for ${device_variant}" "${ota_entry}"
-        fi
-    else
-        echo -e "\e[31m[ERROR]\e[0m No commits found in ${pr_branch}. Aborting PR creation."
-        tg error "No commits found in ${pr_branch}. Aborting PR creation."
-        exit 1
-    fi
+    git push -f origin "${pr_branch}"
+    pr_url="https://github.com/Six-Labs/ota/blob/${pr_branch}/${device_variant}.json"
+    echo -e "\e[32m[INFO]\e[0m OTA JSON pushed to branch ${pr_branch}."
 
     cd ..
     echo -e "\e[32m[INFO]\e[0m Deleting the OTA repo from ${ANDROID_BUILD_TOP}/ota."
     rm -rf "${ANDROID_BUILD_TOP}/ota"
-
-    {
-        echo "mkdir /home/frs/project/${sf_project_name}/los/"
-        echo "mkdir /home/frs/project/${sf_project_name}/los/${tag_name}/"
-    } | sftp adarshgrewal@frs.sourceforge.net
-
-    rsync -Ph ${OUT}/${filename} adarshgrewal@frs.sourceforge.net:/home/frs/project/${sf_project_name}/los/"${tag_name}"/
-    rsync -Ph ${OUT}/${filename}.sha256sum adarshgrewal@frs.sourceforge.net:/home/frs/project/${sf_project_name}/los/"${tag_name}"/
 
     declare -A image_map=(
         ["bootimage"]="${OUT}/boot.img"
@@ -283,6 +233,8 @@ release() {
         ["vendorbootimage"]="${OUT}/vendor_boot.img"
         ["recoveryimage"]="${OUT}/recovery.img"
     )
+
+    local -a assets=("${OUT}/${filename}" "${OUT}/${filename}.sha256sum")
 
     if [ -n "${extraimages}" ]; then
         extraimages=$(echo "${extraimages}" | xargs)
@@ -295,16 +247,8 @@ release() {
             if [[ -v "image_map[${image}]" ]]; then
                 image_path="${image_map[${image}]}"
                 if [ -f "${image_path}" ]; then
-                    remote_file="$(basename "${image_path}")"
-                    remote_path="/home/frs/project/${sf_project_name}/los/${tag_name}/${remote_file}"
-                    tg status "Uploading extra images — ${remote_file}"
-                    echo "[INFO] Checking whether ${remote_file} is on the server at path: ${remote_path}"
-                    if rsync --list-only "adarshgrewal@frs.sourceforge.net:${remote_path}" >/dev/null 2>&1; then
-                        echo "[INFO] ${remote_file} already on the server. Skipping upload."
-                    else
-                        echo "[INFO] ${remote_file} not found on the server. Uploading."
-                        rsync -Ph "${image_path}" "adarshgrewal@frs.sourceforge.net:${remote_path}"
-                    fi
+                    assets+=("${image_path}")
+                    tg status "Uploading extra images — $(basename "${image_path}")"
                 else
                     echo "[ERROR] ${image_path} not found in ${OUT}"
                     tg error "${image_path} not found in ${OUT}"
@@ -316,6 +260,23 @@ release() {
         done <<< "${images}"
     else
         echo "[INFO] No extra images to process."
+    fi
+
+    gh release create "${tag_name}" "${assets[@]}" \
+        --repo "${gh_repo}" \
+        --title "${device_variant} ${tag_name}" \
+        --notes "Build ${device_variant} (${type}), ${version}, patch level ${os_patch_level:-unknown}." \
+        || return 1
+
+    # Prune: keep only the newest ${keep_releases} releases.
+    local -a all_releases
+    mapfile -t all_releases < <(gh release list --repo "${gh_repo}" --limit 100 --json tagName --jq '.[].tagName' 2>/dev/null)
+    if [ "${#all_releases[@]}" -gt "${keep_releases}" ]; then
+        local old_tag
+        for old_tag in "${all_releases[@]:${keep_releases}}"; do
+            echo "[INFO] Pruning old release ${old_tag}"
+            gh release delete "${old_tag}" --repo "${gh_repo}" --yes --cleanup-tag || true
+        done
     fi
 
     echo -e "\e[32m[INFO]\e[0m Release created successfully!"
