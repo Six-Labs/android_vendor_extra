@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
   <remote fetch="https://gitlab.com/" name="gitlab" />
-  <remote fetch="ssh://git@git.bitfissure.com:22/" name="gl-bf-ssh" />
 
   <!-- devices -->
   <project path="device/advan/X1" name="Six-Labs/android_device_advan_X1" revision="refs/heads/lineage-24.0" remote="github" />
@@ -18,7 +17,7 @@
   <project path="packages/apps/FaceUnlock" remote="gitlab" name="AdarshGrewal/android_packages_apps_FaceUnlock" revision="lineage-23.0" />
 
   <!-- google/pixel apps -->
-  <project name="OddSolutionsGMS/proprietary_vendor_partner_gms" path="vendor/partner_gms" remote="gl-bf-ssh" />
+  <project path="vendor/gapps" remote="gitlab" name="MindTheGapps/vendor_gapps" revision="cinnamonbun" />
   <project path="vendor/pixel/extract-utils" remote="gitlab" name="loonage/android_vendor_pixel_extract-utils" revision="lineage-23.0" />
   <project path="vendor/pixel/clocks" remote="gitlab" name="loonage/proprietary_vendor_pixel_clocks" revision="lineage-23.2" />
 
