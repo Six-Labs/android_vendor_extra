@@ -309,3 +309,32 @@ apply_patches() {
         cd ${ANDROID_BUILD_TOP}
     done
 }
+
+sync_extra() {
+    local top="${ANDROID_BUILD_TOP:-$PWD}"
+    local src="${top}/vendor/extra/extra.xml"
+    local dst="${top}/.repo/local_manifests/extra.xml"
+
+    if [[ ! -d "${top}/.repo" || ! -f "${src}" ]]; then
+        echo "[ERROR] .repo atau ${src} nggak ketemu"
+        return 1
+    fi
+
+    mkdir -p "${dst%/*}"
+    cp "${src}" "${dst}"
+
+    if ! (cd "${top}" && repo manifest > /dev/null); then
+        echo "[ERROR] Manifest invalid, ${dst} dihapus lagi"
+        rm -f "${dst}"
+        return 1
+    fi
+
+    local -a paths
+    mapfile -t paths < <(python3 -c '
+import sys, xml.etree.ElementTree as ET
+for p in ET.parse(sys.argv[1]).getroot().findall("project"):
+    print(p.get("path") or p.get("name"))
+' "${src}")
+
+    (cd "${top}" && repo sync -c --no-tags --no-clone-bundle -j"$(nproc)" "$@" "${paths[@]}")
+}
