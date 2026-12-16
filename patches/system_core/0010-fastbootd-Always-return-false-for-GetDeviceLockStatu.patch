@@ -1,0 +1,54 @@
+From f532b47b10fe178643928bbf1e8f1aa84029ee82 Mon Sep 17 00:00:00 2001
+From: Mashopy <eliasgheeraert@gmail.com>
+Date: Sat, 20 Jun 2026 07:36:37 +0000
+Subject: [PATCH 10/10] fastbootd: Always return false for
+ GetDeviceLockStatus() fenrir lks can still flash stuff through bootloader and
+ fastboot
+
+Change-Id: Ica59dab533555af1d12c62b9cc71de55d5b51146
+
+[Shirayuki39]: Make it configurable via soong config
+
+Change-Id: I5aac9b7696696e9618f6b9492fd751255166f233
+Signed-off-by: Shirayuki39 <lorddemecrius83@proton.me>
+---
+ fastboot/Android.bp         | 6 ++++++
+ fastboot/device/utility.cpp | 4 ++++
+ 2 files changed, 10 insertions(+)
+
+diff --git a/fastboot/Android.bp b/fastboot/Android.bp
+index 263674330..8db201651 100644
+--- a/fastboot/Android.bp
++++ b/fastboot/Android.bp
+@@ -50,6 +50,12 @@ cc_library_host_static {
+     //host_supported: true,
+ 
+     compile_multilib: "first",
++
++    cppflags: select(soong_config_variable("fastbootd", "bypass_lock_state"), {
++        true: ["-DFASTBOOT_BYPASS_LOCK_STATE"],
++        default: [],
++    }),
++
+     srcs: [
+         "bootimg_utils.cpp",
+         "fs.cpp",
+diff --git a/fastboot/device/utility.cpp b/fastboot/device/utility.cpp
+index e12ee6479..5975698eb 100644
+--- a/fastboot/device/utility.cpp
++++ b/fastboot/device/utility.cpp
+@@ -195,7 +195,11 @@ std::vector<std::string> ListPartitions(FastbootDevice* device) {
+ }
+ 
+ bool GetDeviceLockStatus() {
++#ifdef FASTBOOT_BYPASS_LOCK_STATE
++    return false;
++#else
+     return android::base::GetProperty("ro.boot.verifiedbootstate", "") != "orange";
++#endif
+ }
+ 
+ bool UpdateAllPartitionMetadata(FastbootDevice* device, const std::string& super_name,
+-- 
+2.43.0
+

@@ -1,7 +1,7 @@
-From a5185b9fabe91e766d89d59996e357bd450c1ab6 Mon Sep 17 00:00:00 2001
+From 65448c93e445c3776f002235a8195e4309c8f34a Mon Sep 17 00:00:00 2001
 From: jhenrique09 <jhsv09@gmail.com>
 Date: Tue, 23 Aug 2022 17:11:54 -0300
-Subject: [PATCH 8/9] init: Spoof more props
+Subject: [PATCH 08/10] init: Spoof more props
 
 Change-Id: Ic0ddbd6a0dd40c877248f7864082eddab2b32366
 ---
@@ -39,5 +39,5 @@ index 8fad1ce52..c20d5e729 100644
      "user", // ro.odm.build.type
      "release-keys", // ro.build.keys
 -- 
-2.56.0
+2.43.0
 

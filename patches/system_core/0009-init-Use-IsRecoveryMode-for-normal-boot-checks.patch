@@ -1,7 +1,7 @@
-From 680849758cabb1dc1c56e2757b534fc9bdac0a4a Mon Sep 17 00:00:00 2001
+From 721225cb448bab1ab8237ed7f2ace1c98d0c9959 Mon Sep 17 00:00:00 2001
 From: Albert I <kras@raphielgang.org>
 Date: Fri, 29 Apr 2022 23:42:44 +0800
-Subject: [PATCH 9/9] init: Use `IsRecoveryMode()` for normal boot checks
+Subject: [PATCH 09/10] init: Use `IsRecoveryMode()` for normal boot checks
 
 Checking androidboot.mode properties will never work on devices where this
 property is always absent, primarily non-Pixel devices.
@@ -56,5 +56,5 @@ index c20d5e729..7d8f398a6 100644
      }
  
 -- 
-2.56.0
+2.43.0
 
