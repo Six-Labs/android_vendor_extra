@@ -1,7 +1,7 @@
-From 0f1dc3761de7250b5ab8c0d24b80545050c7eac2 Mon Sep 17 00:00:00 2001
+From e267e7936d95bd20bc95f16d4b10da63369adeb7 Mon Sep 17 00:00:00 2001
 From: Alex Naidis <alex.naidis@linux.com>
 Date: Sun, 9 Apr 2017 01:29:27 +0200
-Subject: [PATCH 1/9] init: Weaken property override security for the init
+Subject: [PATCH 01/10] init: Weaken property override security for the init
  extension
 
 Sometimes we need to override ro.* properties by using our vendor init
@@ -64,5 +64,5 @@ index 89adf3331..fb6f211be 100644
  
  void PropertyLoadDerivedDefaults() {
 -- 
-2.56.0
+2.43.0
 
