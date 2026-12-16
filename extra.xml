@@ -3,10 +3,16 @@
   <remote fetch="https://gitlab.com/" name="gitlab" />
   <remote fetch="ssh://git@git.bitfissure.com:22/" name="gl-bf-ssh" />
 
+  <!-- devices -->
+  <project path="device/advan/X1" name="Six-Labs/android_device_advan_X1" revision="refs/heads/lineage-24.0" remote="github" />
+  <project path="vendor/advan/X1" name="Six-Labs/proprietary_vendor_advan_X1" revision="refs/heads/lineage-24.0" remote="github" />
+  <project path="kernel/advan/mt6789" name="Six-Labs/android_kernel_advan_mt6789" revision="refs/heads/lineage-24.0" remote="github" />
+  <project path="hardware/mediatek" name="LineageOS/android_hardware_mediatek" revision="lineage-24.0" remote="github" />
+  <project path="device/mediatek/sepolicy_vndr" name="LineageOS/android_device_mediatek_sepolicy_vndr" revision="lineage-24.0" remote="github" />
+  <project path="device/prize/pricamera" name="Six-Labs/device_prize_pricamera" revision="lineage-24.0" remote="github" />
+
   <!-- extras -->
-  <project path="vendor/extra" remote="github" name="AdarshGrewal/android_vendor_extra" revision="lineage-23.2" />
-  <project path="vendor/setup" remote="github" name="AdarshGrewal/android_vendor_setup" revision="lineage-23.2" />
-  <project path="vendor/lineage-priv/keys" remote="github" name="AdarshGrewal/android_vendor_lineage-priv_keys" revision="lineage-23.2" />
+  <project path="vendor/lineage-priv/keys" remote="github" name="Six-Labs/android_vendor_lineage-priv_keys" revision="lineage-24.0" />
 
   <!-- Face unlock -->
   <project path="packages/apps/FaceUnlock" remote="gitlab" name="AdarshGrewal/android_packages_apps_FaceUnlock" revision="lineage-23.0" />
