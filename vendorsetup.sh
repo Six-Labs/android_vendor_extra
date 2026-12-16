@@ -1,6 +1,6 @@
 enable_gms() {
     local enable_gms_flag=${1:-true}
-    if [[ "${enable_gms_flag}" == "true" && -f vendor/partner_gms/Android.mk ]]; then
+    if [[ "${enable_gms_flag}" == "true" && -f vendor/gapps/arm64/arm64-vendor.mk ]]; then
         export WITH_GMS=true
         export GMS_MAKEFILE=gms.mk
         export TARGET_UNOFFICIAL_BUILD_ID="gms"
