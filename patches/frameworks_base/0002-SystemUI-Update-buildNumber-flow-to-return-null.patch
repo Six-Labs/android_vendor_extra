@@ -1,7 +1,7 @@
-From d33eee75a50099bed67a2c18d95c08418f3a5594 Mon Sep 17 00:00:00 2001
+From ffae7db3407adaff618e8f991bd05f0ccd26697c Mon Sep 17 00:00:00 2001
 From: NurKeinNeid <nurkeinneid@derpfest.org>
 Date: Sun, 20 Jul 2025 19:21:50 +0200
-Subject: [PATCH 12/30] SystemUI: Update buildNumber flow to return null
+Subject: [PATCH 02/22] SystemUI: Update buildNumber flow to return null
 
 Replaced the buildNumber flow implementation to return a constant null value instead of depending on user info and development settings.
 
@@ -26,5 +26,5 @@ index cd783fe6c831..9b9ab51132da 100644
  
      // Special indicator for FG.
 -- 
-2.56.0
+2.43.0
 

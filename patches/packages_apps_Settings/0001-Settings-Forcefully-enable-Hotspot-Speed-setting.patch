@@ -1,7 +1,7 @@
-From cd726cc48a01c340e64c4ba6f38fad84c8921616 Mon Sep 17 00:00:00 2001
+From 4087f2a19e82a66c7c1941aa399d7601032dc917 Mon Sep 17 00:00:00 2001
 From: someone5678 <someone5678@users.noreply.github.com>
 Date: Wed, 5 Jun 2024 20:19:29 +0900
-Subject: [PATCH 2/2] Settings: Forcefully enable Hotspot Speed setting
+Subject: [PATCH 1/2] Settings: Forcefully enable Hotspot Speed setting
 
 * Follows device's configurations, not country code
 
@@ -130,7 +130,7 @@ index ed6f59c218a..275670216a9 100644
       * Return whether Wi-Fi Hotspot is restarting or not.
       *
 diff --git a/src/com/android/settings/wifi/tether/WifiHotspotSpeedViewModel.java b/src/com/android/settings/wifi/tether/WifiHotspotSpeedViewModel.java
-index fdf364a978e..a118b22b31e 100644
+index e8920475b3f..891eedb76a2 100644
 --- a/src/com/android/settings/wifi/tether/WifiHotspotSpeedViewModel.java
 +++ b/src/com/android/settings/wifi/tether/WifiHotspotSpeedViewModel.java
 @@ -73,7 +73,6 @@ public class WifiHotspotSpeedViewModel extends AndroidViewModel {
@@ -142,5 +142,5 @@ index fdf364a978e..a118b22b31e 100644
  
      @Override
 -- 
-2.56.0
+2.43.0
 

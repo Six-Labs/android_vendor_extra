@@ -1,7 +1,7 @@
-From 82fdfd887191ecf81476d00cf6caa98a7cab081e Mon Sep 17 00:00:00 2001
+From 10cad1ec20f7e67955f019678fd39c988555a796 Mon Sep 17 00:00:00 2001
 From: Ghosuto <clash.raja10@gmail.com>
 Date: Fri, 8 Aug 2025 23:56:21 +0530
-Subject: [PATCH 22/30] PropImitationHooks: Spoof certified props to finsky as
+Subject: [PATCH 11/22] PropImitationHooks: Spoof certified props to finsky as
  well
 
 To fixup play integrity spoof.
@@ -50,5 +50,5 @@ index b025cfc58ff7..619428e11d8d 100644
          try {
              ActivityTaskManager.getService().registerTaskStackListener(taskStackListener);
 -- 
-2.56.0
+2.43.0
 

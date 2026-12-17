@@ -1,7 +1,7 @@
-From 908df5eebe6cb10f77c597f91c3c9ae8ba804b0e Mon Sep 17 00:00:00 2001
+From 167bfc976c461cb69ba0da768588303c54a6351f Mon Sep 17 00:00:00 2001
 From: Jyotiraditya Panda <jyotiraditya@aospa.co>
 Date: Wed, 7 Aug 2024 21:35:48 +0530
-Subject: [PATCH 17/30] PropImitationHooks: Allow user to disable prop
+Subject: [PATCH 06/22] PropImitationHooks: Allow user to disable prop
  imitation
 
  - Prevents spoofing props, bypassing task perms and blocking key attestation for GMS.
@@ -83,5 +83,5 @@ index 595afacb9457..adc69bc232ea 100644
          if (isCallerSafetyNet() || sIsFinsky) {
              dlog("Blocked key attestation sIsGms=" + sIsGms + " sIsFinsky=" + sIsFinsky);
 -- 
-2.56.0
+2.43.0
 
