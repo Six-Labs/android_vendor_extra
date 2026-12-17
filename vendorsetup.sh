@@ -293,20 +293,26 @@ release() {
 }
 
 apply_patches() {
-    cd ${ANDROID_BUILD_TOP}
+    local top="${ANDROID_BUILD_TOP}"
+    local patches="${top}/vendor/extra/patches"
+    local dir name project projects
 
-    PATCHES_PATH=$PWD/vendor/extra/patches
+    projects=$(cd "${top}" && repo list -p) || return 1
 
-    for project_name in $(cd "${PATCHES_PATH}"; echo */); do
-        project_path="$(tr _ / <<<$project_name)"
-        cd ${ANDROID_BUILD_TOP}
-        cd ${project_path}
-        echo "Applying patches for project: ${project_name} on ${HEAD_COMMIT}"
-        if ! git am "${PATCHES_PATH}"/${project_name}/*.patch --no-gpg-sign; then
-            echo "Failed to apply patches for project: ${project_name}. Aborting."
-            git am --abort &> /dev/null
+    for dir in "${patches}"/*/; do
+        name=$(basename "${dir}")
+        project=$(awk -v n="${name}" '{k=$0; gsub("/","_",k)} k==n {print; exit}' <<< "${projects}")
+
+        if [[ -z "${project}" ]]; then
+            echo "[WARN] Project for ${name} not found, skip"
+            continue
         fi
-        cd ${ANDROID_BUILD_TOP}
+
+        echo "Applying patches for project: ${project}"
+        if ! git -C "${top}/${project}" am -3 --no-gpg-sign "${dir}"*.patch; then
+            echo "Failed to apply patches for project: ${project}"
+            git -C "${top}/${project}" am --abort &> /dev/null
+        fi
     done
 }
 
