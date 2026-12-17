@@ -1,7 +1,7 @@
-From 2fc45fec76d9e152dd3d9bcc4804ca6881eae249 Mon Sep 17 00:00:00 2001
+From 382da22872fc23bb94e5b71002d1a6a210c7ed5d Mon Sep 17 00:00:00 2001
 From: John Galt <johngaltfirstrun@gmail.com>
 Date: Wed, 19 Aug 2026 08:59:56 -0400
-Subject: [PATCH 30/30] base: PropImitationHooks: Fix applying spoofing on 17
+Subject: [PATCH 19/22] base: PropImitationHooks: Fix applying spoofing on 17
 
 By using theUnsafe
 
@@ -85,5 +85,5 @@ index 11155a92a6b1..91373d444ee2 100644
          } catch (Exception e) {
              Log.e(TAG, "Failed to set prop " + key, e);
 -- 
-2.56.0
+2.43.0
 

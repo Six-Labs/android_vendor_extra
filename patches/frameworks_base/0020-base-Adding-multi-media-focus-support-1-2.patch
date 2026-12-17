@@ -1,0 +1,88 @@
+From 3f36e2056723d4386282f488e5e8a498d49b2d40 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Sat, 21 Mar 2026 22:46:36 +0800
+Subject: [PATCH 20/22] base: Adding multi-media focus support [1/2]
+
+[hdzungx] Adapt for CP2A
+
+Change-Id: I0f9dbe4a8c12dea70e0fb8578e76690c13a52f14
+Signed-off-by: HDzungx <hdzungx@gmail.com>
+---
+ .../com/android/server/audio/AudioService.java | 18 ++++++++++++++++++
+ .../android/server/audio/FocusRequester.java   |  3 ++-
+ .../server/audio/MediaFocusControl.java        |  2 +-
+ 3 files changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/services/core/java/com/android/server/audio/AudioService.java b/services/core/java/com/android/server/audio/AudioService.java
+index 6a5b5c12d5db..a4d374211f34 100644
+--- a/services/core/java/com/android/server/audio/AudioService.java
++++ b/services/core/java/com/android/server/audio/AudioService.java
+@@ -12156,6 +12156,8 @@ public class AudioService extends IAudioService.Stub
+                     Settings.System.MASTER_MONO), false, this, UserHandle.USER_ALL);
+             mContentResolver.registerContentObserver(Settings.System.getUriFor(
+                     Settings.System.MASTER_BALANCE), false, this, UserHandle.USER_ALL);
++            mContentResolver.registerContentObserver(Settings.System.getUriFor(
++                    Settings.System.MULTI_AUDIO_FOCUS_ENABLED), false, this);
+ 
+             mEncodedSurroundMode = mSettings.getGlobalInt(
+                     mContentResolver, Settings.Global.ENCODED_SURROUND_OUTPUT,
+@@ -12190,6 +12192,7 @@ public class AudioService extends IAudioService.Stub
+                 updateMasterMono(mContentResolver);
+                 updateMasterBalance(mContentResolver);
+             }
++            updateMultiAudioFocusSetting(mContentResolver);
+ 
+             synchronized (mSurroundLock) {
+                 updateEncodedSurroundOutput();
+@@ -12201,6 +12204,21 @@ public class AudioService extends IAudioService.Stub
+             }
+         }
+ 
++        private void updateMultiAudioFocusSetting(ContentResolver cr) {
++            if (mMediaFocusControl == null) {
++                return;
++            }
++            final boolean enabled = mSettings.getSystemIntForUser(cr,
++                    Settings.System.MULTI_AUDIO_FOCUS_ENABLED, 0, UserHandle.USER_CURRENT) != 0;
++            final boolean wasEnabled = mMediaFocusControl.getMultiAudioFocusEnabled();
++            if (wasEnabled != enabled) {
++                mMediaFocusControl.updateMultiAudioFocus(enabled);
++                if (!enabled) {
++                    mDeviceBroker.postBroadcastBecomingNoisy();
++                }
++            }
++        }
++
+         @GuardedBy("mSurroundLock")
+         private void updateEncodedSurroundOutput() {
+             int newSurroundMode = mSettings.getGlobalInt(
+diff --git a/services/core/java/com/android/server/audio/FocusRequester.java b/services/core/java/com/android/server/audio/FocusRequester.java
+index fb883ecac70b..a22b33c40777 100644
+--- a/services/core/java/com/android/server/audio/FocusRequester.java
++++ b/services/core/java/com/android/server/audio/FocusRequester.java
+@@ -500,7 +500,8 @@ public class FocusRequester {
+                 Log.v(TAG, "not ducking uid " + this.mCallingUid + " - flags");
+                 return false;
+             }
+-            if (!forceDuck && (MediaFocusControl.ENFORCE_DUCKING_FOR_NEW
++            if (!forceDuck && !mFocusController.getMultiAudioFocusEnabled()
++                    && (MediaFocusControl.ENFORCE_DUCKING_FOR_NEW
+                     && this.getSdkTarget() <= MediaFocusControl.DUCKING_IN_APP_SDK_LEVEL)) {
+                 // legacy behavior, apps used to be notified when they should be ducking
+                 Log.v(TAG, "not ducking uid " + this.mCallingUid + " - old SDK");
+diff --git a/services/core/java/com/android/server/audio/MediaFocusControl.java b/services/core/java/com/android/server/audio/MediaFocusControl.java
+index fd17496d24d4..bf03c5f4cdd0 100644
+--- a/services/core/java/com/android/server/audio/MediaFocusControl.java
++++ b/services/core/java/com/android/server/audio/MediaFocusControl.java
+@@ -643,7 +643,7 @@ public class MediaFocusControl implements PlayerFocusEnforcer {
+                 }
+             } else {
+                 for (FocusRequester multifr : mMultiAudioFocusList) {
+-                    if (isLockedFocusOwner(multifr)) {
++                    if (isLockedFocusOwner(multifr) || mFocusStack.empty()) {
+                         multifr.handleFocusGain(AudioManager.AUDIOFOCUS_GAIN);
+                     }
+                 }
+-- 
+2.43.0
+

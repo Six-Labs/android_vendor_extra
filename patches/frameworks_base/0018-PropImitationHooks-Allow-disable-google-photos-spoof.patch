@@ -1,7 +1,7 @@
-From a7c97ab138e89cf1098bee93cae1309b8595dfab Mon Sep 17 00:00:00 2001
+From 1256e5017911b2cca058c621d5b0017dfbee9fea Mon Sep 17 00:00:00 2001
 From: AdarshGrewal <adarshgrewal@gmail.com>
 Date: Sat, 5 Sep 2026 15:55:12 +0530
-Subject: [PATCH 29/30] PropImitationHooks: Allow disable google photos spoof
+Subject: [PATCH 18/22] PropImitationHooks: Allow disable google photos spoof
 
 Change-Id: I5f8a2d4c6e1b9f3a7c0d5e2b8f4a6c1e3d7b9f0a5
 ---
@@ -112,5 +112,5 @@ index be77ec358cf6..8066dfd6aaf8 100644
          VALIDATORS.put(Secure.SPOOF_PROPS, BOOLEAN_VALIDATOR);
      }
 -- 
-2.56.0
+2.43.0
 

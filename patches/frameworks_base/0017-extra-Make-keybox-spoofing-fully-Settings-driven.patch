@@ -1,7 +1,7 @@
-From bb9213e4a5df5133ca32df4cc3ad4b8fbe573454 Mon Sep 17 00:00:00 2001
+From 2fb0485f77a71864b5120b2c970e5905641c6bdc Mon Sep 17 00:00:00 2001
 From: AdarshGrewal <adarshgrewal@gmail.com>
 Date: Sat, 5 Sep 2026 16:00:25 +0530
-Subject: [PATCH 28/30] extra: Make keybox spoofing fully Settings-driven
+Subject: [PATCH 17/22] extra: Make keybox spoofing fully Settings-driven
 
 Change-Id: I7a4e2c8f1b5d90e6c3a8f4b2d9e1c5a7b3f6d0e2a
 ---
@@ -211,5 +211,5 @@ index eb91d59dec2e..be77ec358cf6 100644
      }
  }
 -- 
-2.56.0
+2.43.0
 

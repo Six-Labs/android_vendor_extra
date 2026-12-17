@@ -1,7 +1,7 @@
-From 395c8d792d124fbcf211ed3501737ae43b6ee6fd Mon Sep 17 00:00:00 2001
+From 1fcc01373e023ac1317bc0072022d0b33701c10c Mon Sep 17 00:00:00 2001
 From: AdarshGrewal <adarshgrewal@gmail.com>
 Date: Sat, 5 Sep 2026 16:26:50 +0530
-Subject: [PATCH 27/30] extra: Wire up PropProviderManager
+Subject: [PATCH 16/22] extra: Wire up PropProviderManager
 
 Change-Id: I3b7d1f9a5c2e8a4b6d0f1c3e5a7b9d2f4c6e8a0b
 ---
@@ -412,5 +412,5 @@ index bc740d774ebc..eb91d59dec2e 100644
      }
  }
 -- 
-2.56.0
+2.43.0
 
