@@ -1,0 +1,26 @@
+From 2d586dab419b3694215c228df331435f3b256dc0 Mon Sep 17 00:00:00 2001
+From: fourninesix <klmajor2213@gmail.com>
+Date: Sat, 26 Dec 2026 09:01:16 +0000
+Subject: [PATCH] lineage: Track kernel manifest from Six-Labs
+
+Change-Id: I44bc03a508e6999368ab80c17593abbe7292ae0b
+---
+ build/envsetup.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/build/envsetup.sh b/build/envsetup.sh
+index 7a8d1d9..ad3e8f0 100644
+--- a/build/envsetup.sh
++++ b/build/envsetup.sh
+@@ -984,7 +984,7 @@ function build_kernel() {
+             repo_init_args+=("--repo-rev" "${REPO_VERSION}")
+         fi
+ 
+-        yes | repo init -u https://github.com/LineageOS/${target_kernel_manifest}.git ${repo_init_args[@]} || [ $? -eq 141 ]
++        yes | repo init -u https://github.com/Six-Labs/${target_kernel_manifest}.git ${repo_init_args[@]} || [ $? -eq 141 ]
+         if [ $? -ne 0 ]; then
+             echo "Kernel source repo init failed"
+             popd > /dev/null
+-- 
+2.43.0
+

@@ -1,0 +1,26 @@
+From a0c1a8eae2dad1085e9b541a15b6207d73727b0b Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sun, 2 Oct 2016 12:47:15 +0530
+Subject: [PATCH 09/11] base: Add metric for crDroid Settings
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ proto/src/metrics_constants/metrics_constants.proto | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/proto/src/metrics_constants/metrics_constants.proto b/proto/src/metrics_constants/metrics_constants.proto
+index 7ac7859f3c83..948f224810f8 100644
+--- a/proto/src/metrics_constants/metrics_constants.proto
++++ b/proto/src/metrics_constants/metrics_constants.proto
+@@ -7444,5 +7444,8 @@ message MetricsEvent {
+     // ---- End Q Constants, all Q constants go above this line ----
+     // Add new aosp constants above this line.
+     // END OF AOSP CONSTANTS
++
++    // crDroid Settings
++    CRDROID_SETTINGS = 4000;
+   }
+ }
+-- 
+2.43.0
+

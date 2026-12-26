@@ -1,8 +1,9 @@
-From 306fc4d52d57560322d4e4363b46bb363b99e412 Mon Sep 17 00:00:00 2001
+From a1d719028814ca340c41497a7ec74991a457c7f3 Mon Sep 17 00:00:00 2001
 From: Mashopy <eliasgheeraert@gmail.com>
 Date: Sat, 20 Jun 2026 07:36:37 +0000
-Subject: [PATCH 2/2] fastbootd: Always return false for GetDeviceLockStatus()
- fenrir lks can still flash stuff through bootloader and fastboot
+Subject: [PATCH 17/17] fastbootd: Always return false for
+ GetDeviceLockStatus() fenrir lks can still flash stuff through bootloader and
+ fastboot
 
 Change-Id: Ica59dab533555af1d12c62b9cc71de55d5b51146
 

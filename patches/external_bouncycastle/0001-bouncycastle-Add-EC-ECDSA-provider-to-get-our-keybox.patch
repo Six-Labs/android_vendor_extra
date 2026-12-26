@@ -1,54 +1,28 @@
-From 5372f37ba69873bc8d061e77276ea3fef1a0b8ff Mon Sep 17 00:00:00 2001
+From 9a89b1bed8947ef24e3c9b3bc1bc96a52f01b690 Mon Sep 17 00:00:00 2001
 From: Abhay Singh Gill <abhaygill017@gmail.com>
 Date: Sat, 31 May 2025 11:02:28 +0530
-Subject: [PATCH] bouncycastle: Add EC/ECDSA provider to get our keybox
- spoofing working [7/7]
+Subject: [PATCH 1/2] bouncycastle: Add EC/ECDSA provider to get our keybox
+ spoofing working
 
-Squash of:
-
-Author: Abhay Singh Gill <abhaygill017@gmail.com>
-Date:   Sat May 31 11:02:28 2025 +0530
-
-    bouncycastle: Add EC/ECDSA provider to get our keybox spoofing working
-
-    Change-Id: Id970127f01bb331ff622c7c13f1c1c2b5212a9f1
-    Signed-off-by: Abhay Singh Gill <abhaygill017@gmail.com>
-
-Author: rmp22 <195054967+rmp22@users.noreply.github.com>
-Date:   Thu Dec 25 10:27:35 2025 +0800
-
-    [keybox] adding more providers for trickystore port
-
-    Change-Id: I3a440b38f10a8aa9286405d1f7c32477f9f3c7b6
-    Signed-off-by: Dmitrii <bankersenator@gmail.com>
-
-Co-authored-by: rmp22 <195054967+rmp22@users.noreply.github.com>
-Change-Id: Id970127f01bb331ff622c7c13f1c1c2b5212a9f1
+Signed-off-by: Abhay Singh Gill <abhaygill017@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
 ---
- .../org/bouncycastle/jcajce/provider/asymmetric/EC.java    | 7 ++++++-
- 1 file changed, 6 insertions(+), 1 deletion(-)
+ .../org/bouncycastle/jcajce/provider/asymmetric/EC.java        | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/repackaged_platform/bcprov/src/main/java/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC.java b/repackaged_platform/bcprov/src/main/java/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC.java
-index d9ae497d..3b945f6e 100644
+index d9ae497d..11beb114 100644
 --- a/repackaged_platform/bcprov/src/main/java/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC.java
 +++ b/repackaged_platform/bcprov/src/main/java/com/android/internal/org/bouncycastle/jcajce/provider/asymmetric/EC.java
-@@ -196,7 +196,8 @@ public class EC
-                 provider.addAlgorithm("KeyFactory.ECMQV", PREFIX + "KeyFactorySpi$ECMQV");
-                 provider.addAlgorithm("KeyPairGenerator.ECMQV", PREFIX + "KeyPairGeneratorSpi$ECMQV");
-             }
--            
-+            */
-+
+@@ -200,10 +200,11 @@ public class EC
              provider.addAlgorithm("KeyFactory.EC", PREFIX + "KeyFactorySpi$EC");
              provider.addAlgorithm("KeyFactory.ECDSA", PREFIX + "KeyFactorySpi$ECDSA");
              provider.addAlgorithm("KeyFactory.ECDH", PREFIX + "KeyFactorySpi$ECDH");
-@@ -204,6 +205,10 @@ public class EC
+-            provider.addAlgorithm("KeyFactory.ECDHC", PREFIX + "KeyFactorySpi$ECDHC");
++            provider.addAlgorithm("KeyFactory.ECDHC", PREFIX + "KeyFactorySpi$ECDHC"); */
              
              provider.addAlgorithm("KeyPairGenerator.EC", PREFIX + "KeyPairGeneratorSpi$EC");
              provider.addAlgorithm("KeyPairGenerator.ECDSA", PREFIX + "KeyPairGeneratorSpi$ECDSA");
-+
-+            addSignatureAlgorithm(provider, "SHA256", "ECDSA", PREFIX + "SignatureSpi$ecDSA256", X9ObjectIdentifiers.ecdsa_with_SHA256, generalEcAttributes);
-+
 +            /*
              provider.addAlgorithm("KeyPairGenerator.ECDH", PREFIX + "KeyPairGeneratorSpi$ECDH");
              provider.addAlgorithm("KeyPairGenerator.ECDHWITHSHA1KDF", PREFIX + "KeyPairGeneratorSpi$ECDH");

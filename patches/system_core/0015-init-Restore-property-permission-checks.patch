@@ -1,0 +1,74 @@
+From 053b6112aaf0021851a6cae98e29ad772c0bf501 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Fri, 25 Dec 2026 10:10:10 +0530
+Subject: [PATCH 15/17] init: Restore property permission checks
+
+The exemption let any process that can reach the property service set
+persist.sys.* and rewrite ro.boot.vbmeta.* at any time. The vbmeta size
+is set by init itself and does not need it.
+
+Also keep the read-only override limited to the thread that asked for it,
+as other property requests are served in parallel.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ init/property_service.cpp | 22 +++-------------------
+ 1 file changed, 3 insertions(+), 19 deletions(-)
+
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index 969e30d5b..278f6ee84 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -124,7 +124,7 @@ struct PropertyAuditData {
+     const char* name;
+ };
+ 
+-static bool weaken_prop_override_security = false;
++static thread_local bool weaken_prop_override_security = false;
+ 
+ static int PropertyAuditCallback(void* data, security_class_t /*cls*/, char* buf, size_t len) {
+     auto* d = reinterpret_cast<PropertyAuditData*>(data);
+@@ -403,8 +403,7 @@ static std::optional<uint32_t> PropertySet(const std::string& name, const std::s
+         prop_info* pi = (prop_info*)__system_property_find(name.c_str());
+         if (pi != nullptr) {
+             // ro.* properties are actually "write-once", unless the system decides to
+-            if (StartsWith(name, "ro.") && !weaken_prop_override_security &&
+-                !StartsWith(name, "ro.boot.vbmeta.")) {
++            if (StartsWith(name, "ro.") && !weaken_prop_override_security) {
+                 *error = "Read-only property was already set";
+                 return {PROP_ERROR_READ_ONLY_PROPERTY};
+             }
+@@ -504,20 +503,6 @@ bool CheckControlPropertyPerms(const std::string& name, const std::string& value
+     return CheckMacPerms(control_string_full, target_context_full, source_context.c_str(), cr);
+ }
+ 
+-static bool is_exempt(const std::string& name, const std::string& source_context) {
+-    static const std::vector<std::string> exemption_list = {
+-        "persist.sys.",
+-        "logpersistd",
+-        "ro.boot.vbmeta.",
+-    };
+-
+-    return std::any_of(exemption_list.begin(), exemption_list.end(),
+-        [&](const std::string& exempt) {
+-            return name.find(exempt) != std::string::npos ||
+-                   source_context.find(exempt) != std::string::npos;
+-        });
+-}
+-
+ // This returns one of the enum of PROP_SUCCESS or PROP_ERROR*.
+ uint32_t CheckPermissions(const std::string& name, const std::string& value,
+                           const std::string& source_context, const ucred& cr, std::string* error) {
+@@ -540,8 +525,7 @@ uint32_t CheckPermissions(const std::string& name, const std::string& value,
+     const char* type = nullptr;
+     property_info_area->GetPropertyInfo(name.c_str(), &target_context, &type);
+ 
+-    if (!is_exempt(name, source_context) &&
+-        !CheckMacPerms(name, target_context, source_context.c_str(), cr)) {
++    if (!CheckMacPerms(name, target_context, source_context.c_str(), cr)) {
+         // Info about contexts are available also in the selinux denials in the kernel message,
+         // but they may be suppressed by the ratelimiter, in which case this log from init can be
+         // helpful.
+-- 
+2.43.0
+

@@ -1,7 +1,7 @@
-From f7ae9df40f702d8277546dd8d749fbd708246b01 Mon Sep 17 00:00:00 2001
+From 16d5661dec9143c4020a4de691e464b4e8b2e199 Mon Sep 17 00:00:00 2001
 From: Omkar Chandorkar <gotenksIN@aospa.co>
 Date: Wed, 16 Dec 2026 15:45:20 +0000
-Subject: [PATCH 05/10] SystemUI: Modernize Wi-Fi generation badge for Android
+Subject: [PATCH 05/11] SystemUI: Modernize Wi-Fi generation badge for Android
  17 icons
 
 Update Wi-Fi standard badge icons to match the Android 17 status bar

@@ -1,7 +1,7 @@
-From 8071faa3d6eee6efc6ff4d6de4a0de1b36a93b47 Mon Sep 17 00:00:00 2001
+From e5e336c195752a4aa663af33416dd69ab59836ac Mon Sep 17 00:00:00 2001
 From: Pranav Vashi <neobuddy89@gmail.com>
 Date: Sun, 13 Dec 2026 23:34:02 +0530
-Subject: [PATCH 09/10] custom_rom_hide: Update package filter list
+Subject: [PATCH 08/11] custom_rom_hide: Update package filter list
 
 Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
 ---

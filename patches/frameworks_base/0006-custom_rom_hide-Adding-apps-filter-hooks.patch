@@ -1,7 +1,7 @@
-From 6ee9747a79056b0eedf4332404c862a148a88d14 Mon Sep 17 00:00:00 2001
+From 316d8e63199566491c3cd9ab3fd07100a13b3efa Mon Sep 17 00:00:00 2001
 From: rmp22 <mrmp22@proton.me>
 Date: Sun, 11 Oct 2026 20:16:04 +0800
-Subject: [PATCH 07/10] custom_rom_hide: Adding apps filter hooks
+Subject: [PATCH 06/11] custom_rom_hide: Adding apps filter hooks
 
 Change-Id: I83cd3973ca486c35657520077308fb82c82c195a
 Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>

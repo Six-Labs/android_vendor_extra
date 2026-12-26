@@ -1,0 +1,34 @@
+From 04b7a7d60c6d5b3099aabf34afd17bed25bde6ed Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sat, 16 Mar 2024 20:01:22 +0530
+Subject: [PATCH 10/11] Allow signature spoofing on user builds
+
+* This is custom rom breaking google's integrity check.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ core/java/com/android/internal/content/MicrogUtils.java | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/core/java/com/android/internal/content/MicrogUtils.java b/core/java/com/android/internal/content/MicrogUtils.java
+index 71b32ff6bb24..06f874fa91e0 100644
+--- a/core/java/com/android/internal/content/MicrogUtils.java
++++ b/core/java/com/android/internal/content/MicrogUtils.java
+@@ -42,12 +42,11 @@ public final class MicrogUtils {
+     }
+ 
+     /**
+-     * Whether the package is a microG package signed with the real microG key. Always false on
+-     * non-debuggable builds.
++     * Whether the package is a microG package signed with the real microG key.
+      */
+     public static boolean isMicrogSigned(@NonNull AndroidPackage pkg) {
+         SigningDetails signingDetails = pkg.getSigningDetails();
+-        return isDebuggable() && isMicrogPackageName(pkg.getPackageName())
++        return isMicrogPackageName(pkg.getPackageName())
+                 && signingDetails != null
+                 && Signature.areExactMatch(signingDetails, new Signature[]{REAL_SIGNATURE});
+     }
+-- 
+2.43.0
+

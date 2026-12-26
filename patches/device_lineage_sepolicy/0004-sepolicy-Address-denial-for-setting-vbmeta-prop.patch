@@ -1,0 +1,26 @@
+From b9164689f7a43b1c8c21ee7c165eed57aa598ae4 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Mon, 1 Jun 2026 23:58:03 +0530
+Subject: [PATCH 4/5] sepolicy: Address denial for setting vbmeta prop
+
+Ref: https://github.com/crdroidandroid/android_frameworks_base/pull/1317
+Change-Id: I0e46fcbccba6de1657f49b073fe47b2714fb6204
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ common/private/system_server.te | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/common/private/system_server.te b/common/private/system_server.te
+index 9d38903..4a25764 100644
+--- a/common/private/system_server.te
++++ b/common/private/system_server.te
+@@ -14,3 +14,6 @@ get_prop(system_server, camera2_extensions_prop)
+ 
+ # Let system server toggle xtra-daemon
+ set_prop(system_server, xtra_control_prop)
++
++# Let system server set vbmeta prop
++set_prop(system_server, bootloader_prop)
+-- 
+2.43.0
+

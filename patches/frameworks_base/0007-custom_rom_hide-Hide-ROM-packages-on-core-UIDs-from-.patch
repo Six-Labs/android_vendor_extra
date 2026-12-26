@@ -1,7 +1,7 @@
-From 43b1740068158eb85655b2209fea7dce2766b528 Mon Sep 17 00:00:00 2001
+From 1d877c2e628886fdaf7b5b39557f37962aa09a80 Mon Sep 17 00:00:00 2001
 From: Pranav Vashi <neobuddy89@gmail.com>
 Date: Wed, 25 Nov 2026 00:05:52 +0530
-Subject: [PATCH 08/10] custom_rom_hide: Hide ROM packages on core UIDs from
+Subject: [PATCH 07/11] custom_rom_hide: Hide ROM packages on core UIDs from
  unprivileged apps
 
 Only root apps, core UIDs, system/privileged apps, SystemUI and the default launcher
@@ -284,18 +284,18 @@ index ad311934817e..a4938dce5b22 100644
                      return false;
                  }
 diff --git a/services/core/java/com/android/server/pm/ComputerEngine.java b/services/core/java/com/android/server/pm/ComputerEngine.java
-index 8e2425f85a83..0c471bb80f9e 100644
+index d89a830ed7c6..c02c6858eaf4 100644
 --- a/services/core/java/com/android/server/pm/ComputerEngine.java
 +++ b/services/core/java/com/android/server/pm/ComputerEngine.java
-@@ -129,6 +129,7 @@ import android.util.Xml;
+@@ -128,6 +128,7 @@ import android.util.SparseArray;
+ import android.util.Xml;
  import android.util.proto.ProtoOutputStream;
- import android.security.pif.PlayIntegritySpoofService;
  
 +import com.android.internal.annotations.GuardedBy;
  import com.android.internal.annotations.VisibleForTesting;
  import com.android.internal.content.MicrogUtils;
  import com.android.internal.pm.pkg.component.ParsedActivity;
-@@ -587,7 +588,11 @@ public class ComputerEngine implements Computer {
+@@ -586,7 +587,11 @@ public class ComputerEngine implements Computer {
                                  && shouldFilterApplication(
                                  getPackageStateInternal(ai.applicationInfo.packageName,
                                          Process.SYSTEM_UID), filterCallingUid, userId);
@@ -308,7 +308,7 @@ index 8e2425f85a83..0c471bb80f9e 100644
                      final ResolveInfo ri = new ResolveInfo();
                      ri.activityInfo = ai;
                      ri.userHandle = UserHandle.of(userId);
-@@ -803,8 +808,10 @@ public class ComputerEngine implements Computer {
+@@ -802,8 +807,10 @@ public class ComputerEngine implements Computer {
              final PackageStateInternal setting =
                      getPackageStateInternal(pkgName, Process.SYSTEM_UID);
  
@@ -321,7 +321,7 @@ index 8e2425f85a83..0c471bb80f9e 100644
                  final List<ResolveInfo> queryResult = mComponentResolver.queryActivities(this,
                          intent, resolvedType, flags, setting.getAndroidPackage().getActivities(),
                          userId);
-@@ -1058,6 +1065,22 @@ public class ComputerEngine implements Computer {
+@@ -1057,6 +1064,22 @@ public class ComputerEngine implements Computer {
          return null;
      }
  
@@ -344,7 +344,7 @@ index 8e2425f85a83..0c471bb80f9e 100644
      /**
       * Report the 'Home' activity which is currently set as "always use this one". If non is set
       * then reports the most likely home activity or null if there are more than one.
-@@ -1220,6 +1243,12 @@ public class ComputerEngine implements Computer {
+@@ -1219,6 +1242,12 @@ public class ComputerEngine implements Computer {
          final boolean blockInstant = intent.isWebIntent() && areWebInstantAppsDisabled(userId);
          for (int i = resolveInfos.size() - 1; i >= 0; i--) {
              final ResolveInfo info = resolveInfos.get(i);
@@ -357,7 +357,7 @@ index 8e2425f85a83..0c471bb80f9e 100644
              // remove locally resolved instant app web results when disabled
              if (info.isInstantAppAvailable && blockInstant) {
                  resolveInfos.remove(i);
-@@ -5739,8 +5768,10 @@ public class ComputerEngine implements Computer {
+@@ -5704,8 +5733,10 @@ public class ComputerEngine implements Computer {
      @Override
      public String[] getSharedUserPackagesForPackage(@NonNull String packageName,
              @UserIdInt int userId) {
@@ -369,7 +369,7 @@ index 8e2425f85a83..0c471bb80f9e 100644
              return EmptyArray.STRING;
          }
  
-@@ -5751,7 +5782,8 @@ public class ComputerEngine implements Computer {
+@@ -5716,7 +5747,8 @@ public class ComputerEngine implements Computer {
          int i = 0;
          for (int index = 0; index < numPackages; index++) {
              final PackageStateInternal ps = packages.valueAt(index);

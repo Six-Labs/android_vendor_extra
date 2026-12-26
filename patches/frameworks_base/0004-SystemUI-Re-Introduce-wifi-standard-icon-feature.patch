@@ -1,7 +1,7 @@
-From 754195fcdef90b8c4547a57961832024e1db01db Mon Sep 17 00:00:00 2001
+From df15dcf0b9c342d74fa727ae260a745197c608f9 Mon Sep 17 00:00:00 2001
 From: minaripenguin <minaripenguin@users.noreply.github.com>
 Date: Wed, 16 Dec 2026 15:44:33 +0000
-Subject: [PATCH 04/10] SystemUI: Re-Introduce wifi standard icon feature
+Subject: [PATCH 04/11] SystemUI: Re-Introduce wifi standard icon feature
 
 * icons taken from: a799a35c5527482f2d577783170b0478b8021b3f "base: Refactor Wi-Fi standard icons"
 

@@ -1,0 +1,25 @@
+From fb9f96aedbb259e321abeea85bcbfef476ec3ef9 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sun, 4 Oct 2026 01:41:36 +0530
+Subject: [PATCH 11/17] init: Remove sys property triggering custom rom detect
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ init/property_service.cpp | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index d788fb2c4..ec27af57d 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -1235,7 +1235,6 @@ static void SetSafetyNetProps() {
+         {"vendor.boot.vbmeta.device_state", "locked"},
+         {"vendor.boot.verifiedbootstate", "green"},
+         {"oplusboot.verifiedbootstate", "green"},
+-        {"sys.oem_unlock_allowed", "0"},
+         {"ro.oem_unlock_supported", "0"},
+         {"ro.crypto.state", "encrypted"},
+         {"ro.boot.flash.locked", "1"},
+-- 
+2.43.0
+

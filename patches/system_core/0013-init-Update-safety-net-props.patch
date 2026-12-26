@@ -1,0 +1,29 @@
+From 215356a25e10be3df8eb8c56d5e11b1c9a92684c Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sat, 21 Nov 2026 09:57:40 +0530
+Subject: [PATCH 13/17] init: Update safety net props
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ init/property_service.cpp | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index 6e9d26a60..e4a4f8195 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -1243,7 +1243,10 @@ static void SetSafetyNetProps() {
+         {"ro.boot.flash.locked", "1"},
+         {"ro.is_ever_orange", "0"},
+         {"ro.secureboot.devicelock", "1"},
+-        {"ro.secureboot.lockstate", "locked"}
++        {"ro.secureboot.lockstate", "locked"},
++        {"ro.boot.selinux", "enforcing"},
++        {"ro.build.selinux", "1"},
++        {"ro.build.selinux.enforce", "1"}
+     };
+ 
+     for (const auto& [name, value] : props) {
+-- 
+2.43.0
+

@@ -1,7 +1,7 @@
-From 8644e6eab16be1ad5cdbaf15d4b98dedaac6a231 Mon Sep 17 00:00:00 2001
+From 1d3195c66acbcfe6764bc82d732123b4359f5eaf Mon Sep 17 00:00:00 2001
 From: rmp22 <195054967+rmp22@users.noreply.github.com>
 Date: Sat, 21 Mar 2026 22:46:36 +0800
-Subject: [PATCH 03/10] base: Adding multi-media focus support [1/2]
+Subject: [PATCH 03/11] base: Adding multi-media focus support [1/2]
 
 [hdzungx] Adapt for CP2A
 

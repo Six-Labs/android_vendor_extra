@@ -1,0 +1,32 @@
+From 2981ee7ef588cc45214d98f0976e0b2f456a2ba1 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Wed, 22 Oct 2025 06:26:06 +0530
+Subject: [PATCH 3/5] sepolicy: Restrict pixel props usage
+
+* we have dropped these props now. however, update installations will
+  still show these props as available to untrusted apps.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ common/private/property_contexts | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/common/private/property_contexts b/common/private/property_contexts
+index 5bb6dd7..3ef64d9 100644
+--- a/common/private/property_contexts
++++ b/common/private/property_contexts
+@@ -31,6 +31,11 @@ persist.vendor.nfc.config_file_name     u:object_r:vendor_persist_nfc_prop:s0 ex
+ persist.vendor.nfc.fw_file_name         u:object_r:vendor_persist_nfc_prop:s0 exact string
+ persist.vendor.nfc.nxp.lx_debug_mask    u:object_r:vendor_persist_nfc_prop:s0 exact string
+ 
++# Pixel props
++persist.sys.spoof.                     u:object_r:custom_version_prop:s0
++persist.sys.pihooks.                   u:object_r:custom_version_prop:s0
++persist.sys.pixelprops.                u:object_r:custom_version_prop:s0
++
+ # Recovery battery
+ ro.recovery.batteryless                u:object_r:recovery_config_prop:s0 exact bool
+ 
+-- 
+2.43.0
+

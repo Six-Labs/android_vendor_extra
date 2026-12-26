@@ -1,0 +1,22 @@
+From 31dad4ed447392d09a11056abf25d21a9e338b18 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sun, 30 Mar 2025 22:34:49 +0530
+Subject: [PATCH 2/5] common: Address denial for google services app
+
+Change-Id: I85856ff17ebb3d98c3835c229ca43c1966564cd6
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ common/private/priv_app.te | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 common/private/priv_app.te
+
+diff --git a/common/private/priv_app.te b/common/private/priv_app.te
+new file mode 100644
+index 0000000..13330a4
+--- /dev/null
++++ b/common/private/priv_app.te
+@@ -0,0 +1 @@
++allow priv_app proc_filesystems:file r_file_perms;
+-- 
+2.43.0
+
