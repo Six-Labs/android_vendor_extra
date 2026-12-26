@@ -1,7 +1,7 @@
-From 27356e23805cd9b7e616e9da11588f4b80845c20 Mon Sep 17 00:00:00 2001
+From d551c1a2a4bd2efca0879c129bb833c27664c233 Mon Sep 17 00:00:00 2001
 From: kenway214 <kenway214@outlook.com>
 Date: Thu, 6 Aug 2026 14:17:01 +0000
-Subject: [PATCH 2/2] Settings: Implement dynamic multi-audio focus [2/2]
+Subject: [PATCH 2/4] Settings: Implement dynamic multi-audio focus [2/2]
 
 Co-authored-by: rmp22 <195054967+rmp22@users.noreply.github.com>
 Change-Id: I165e6afc773336b971c776b30c5b0f76cb9c8dea

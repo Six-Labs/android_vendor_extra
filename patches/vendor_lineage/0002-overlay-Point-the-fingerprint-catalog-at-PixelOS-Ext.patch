@@ -1,0 +1,31 @@
+From 89ae9fd45e4c10643d6dd7785c34a54b53b52a91 Mon Sep 17 00:00:00 2001
+From: Ashwin Devi Srinivasan <ashwin@ashds.dev>
+Date: Thu, 24 Dec 2026 13:43:09 +0000
+Subject: [PATCH 2/2] overlay: Point the fingerprint catalog at
+ PixelOS-External [4/7]
+
+Set config_pifCatalogRepo to PixelOS-External/pixel_catalog.
+
+Depends on android_frameworks_base: spoof: Add Play Integrity spoofing with appcompat overrides [1/7].
+
+Depends-On: I79e212b3316cb5342a3abe7271005435e5155d81
+Change-Id: I94eb7baf2e1cb1877c58a2c33edcb94d2b60502e
+---
+ overlay/common/frameworks/base/core/res/res/values/config.xml | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/overlay/common/frameworks/base/core/res/res/values/config.xml b/overlay/common/frameworks/base/core/res/res/values/config.xml
+index b34eb8fd..6b001125 100644
+--- a/overlay/common/frameworks/base/core/res/res/values/config.xml
++++ b/overlay/common/frameworks/base/core/res/res/values/config.xml
+@@ -188,4 +188,7 @@
+     <string-array name="theming_defaults" translatable="false">
+         <item>*|TONAL_SPOT|#63a3ad</item>
+     </string-array>
++
++    <!-- Default GitHub repository for the Pixel fingerprint catalog, as owner/name. -->
++    <string name="config_pifCatalogRepo" translatable="false">PixelOS-External/pixel_catalog</string>
+ </resources>
+-- 
+2.43.0
+

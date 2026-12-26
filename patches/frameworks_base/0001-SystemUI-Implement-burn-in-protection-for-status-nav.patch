@@ -1,7 +1,7 @@
-From e75648b582cc943a6555b831168d485953223d84 Mon Sep 17 00:00:00 2001
+From a1897f835fad5b2b92b00388b60ee5c53b982067 Mon Sep 17 00:00:00 2001
 From: Park Ju Hyung <qkrwngud825@gmail.com>
 Date: Sat, 9 Oct 2021 03:22:39 -0400
-Subject: [PATCH 01/22] SystemUI: Implement burn-in protection for
+Subject: [PATCH 01/10] SystemUI: Implement burn-in protection for
  status/navbar
 
 Devices with OLED display suffer from

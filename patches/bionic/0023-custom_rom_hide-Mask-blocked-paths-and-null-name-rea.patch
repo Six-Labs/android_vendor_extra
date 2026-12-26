@@ -1,0 +1,54 @@
+From 402a3103e93a45c04ae23d551fe153871d94c57d Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Mon, 2 Nov 2026 23:45:23 +0530
+Subject: [PATCH 23/31] custom_rom_hide: Mask blocked paths and null-name reads
+ consistently
+
+* Blocked path should return ENOENT uniformly instead of leaking its existence through a
+  differing errno.
+* Fall back to pi->name when the caller passes a null name buffer
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ libc/bionic/faccessat.cpp           | 7 +------
+ libc/bionic/system_property_api.cpp | 3 ++-
+ 2 files changed, 3 insertions(+), 7 deletions(-)
+
+diff --git a/libc/bionic/faccessat.cpp b/libc/bionic/faccessat.cpp
+index 24e5cbb5c..1516ff80d 100644
+--- a/libc/bionic/faccessat.cpp
++++ b/libc/bionic/faccessat.cpp
+@@ -58,15 +58,10 @@ int faccessat(int dirfd, const char* pathname, int mode, int flags) {
+     return -1;
+   }
+ 
+-  int result = __faccessat(dirfd, pathname, mode);
+-  if (result == -1) {
+-    return -1;
+-  }
+-
+   if (custom_rom_hide_should_block_at(dirfd, pathname)) {
+     errno = ENOENT;
+     return -1;
+   }
+ 
+-  return result;
++  return __faccessat(dirfd, pathname, mode);
+ }
+diff --git a/libc/bionic/system_property_api.cpp b/libc/bionic/system_property_api.cpp
+index 89f8e2b7f..e3c1b8083 100644
+--- a/libc/bionic/system_property_api.cpp
++++ b/libc/bionic/system_property_api.cpp
+@@ -78,7 +78,8 @@ const prop_info* __system_property_find(const char* name) {
+ __BIONIC_WEAK_FOR_NATIVE_BRIDGE
+ int __system_property_read(const prop_info* pi, char* name, char* value) {
+   int len = system_properties.Read(pi, name, value);
+-  if (name && custom_rom_hide_should_spoof_prop(name, value)) {
++  const char* prop_name = name ? name : (pi ? pi->name : nullptr);
++  if (prop_name && custom_rom_hide_should_spoof_prop(prop_name, value)) {
+     return strlen(value);
+   }
+   return len;
+-- 
+2.43.0
+

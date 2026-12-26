@@ -1,0 +1,66 @@
+From fba7c2e54823b78b6fe3acd4a4f997423e533f5b Mon Sep 17 00:00:00 2001
+From: Quince <quinceroms@gmail.com>
+Date: Mon, 19 Oct 2026 16:35:06 +0200
+Subject: [PATCH 19/31] custom_rom_hide: Only hide ROM-named overlays from
+ listings
+
+Blocking open/stat/statfs on ROM-named overlays also cuts apps off from
+their own RROs. SystemUIGoogle runs with an app UID, so it can no longer
+open the device tree's vendor overlay, whose generated name carries the
+product name:
+
+  /vendor/overlay/SystemUIGoogle__evolution_guacamoleb__auto_generated_rro_vendor.apk
+
+ResourcesManager drops it ("failed to add overlay path"), SystemUI falls
+back to the default UDFPS illumination color, and the optical sensor
+rejects every capture, so fingerprint enrollment makes no progress.
+
+Keep filtering these overlays from directory listings and
+/proc/self/maps, so apps scanning */overlay still don't see them, and
+let lookups by path through.
+
+Fixes: cc24b32f05336835028a39302c5359391e1fd6fe ("custom_rom_hide: Hide ROM-named RRO overlays from apps")
+Signed-off-by: Quince <quinceroms@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ libc/bionic/custom_rom_hide.cpp | 10 +++-------
+ 1 file changed, 3 insertions(+), 7 deletions(-)
+
+diff --git a/libc/bionic/custom_rom_hide.cpp b/libc/bionic/custom_rom_hide.cpp
+index 2975a0728..2da836e54 100644
+--- a/libc/bionic/custom_rom_hide.cpp
++++ b/libc/bionic/custom_rom_hide.cpp
+@@ -383,7 +383,6 @@ static bool is_rom_path(const char* path) {
+ 
+     if (is_blocked_dir(clean)) return true;
+     if (is_rom_framework_artifact(clean)) return true;
+-    if (is_rom_overlay(clean)) return true;
+     return false;
+ }
+ 
+@@ -424,7 +423,6 @@ bool custom_rom_hide_should_block_at(int dirfd, const char* path) {
+                 if (strcmp(base, *dn) == 0) { candidate = true; break; }
+             }
+             if (!candidate && basename_is_rom_artifact(base)) candidate = true;
+-            if (!candidate && name_has_rom_keyword(base)) candidate = true;
+         }
+         if (candidate) {
+             char dir_path[256];
+@@ -465,11 +463,9 @@ bool custom_rom_hide_should_filter_dirent(int dirfd, const char* name) {
+         char full_path[640];
+         int n = snprintf(full_path, sizeof(full_path), "%s/%s", dir_path, name);
+         if (n > 0 && static_cast<size_t>(n) < sizeof(full_path)) {
+-            if (is_rom_path(full_path)) {
+-                result = true;
+-            } else if (dir_is_config(dir_path) && name_has_rom_keyword(name)) {
+-                result = true;
+-            }
++            // Overlays are hidden from listings only: apps open their own RROs by path.
++            result = is_rom_path(full_path) || is_rom_overlay(full_path) ||
++                     (dir_is_config(dir_path) && name_has_rom_keyword(name));
+         }
+     }
+ 
+-- 
+2.43.0
+

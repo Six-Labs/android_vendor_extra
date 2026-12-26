@@ -1,0 +1,651 @@
+From 62e208a5e2f5e0188761cac45d196879e059191a Mon Sep 17 00:00:00 2001
+From: Ashwin Devi Srinivasan <ashwin@ashds.dev>
+Date: Thu, 17 Dec 2026 22:55:12 +0400
+Subject: [PATCH 1/2] init: Spoof properties and allow appcompat overrides
+ [3/7]
+
+Needs the matching frameworks/base and sepolicy changes. The vbmeta digest and size stay with the bootloader, and cgroup setup fails closed.
+
+Squash of:
+
+Author: spezi77 <spezi7713@gmx.net>
+Date:   Fri Jan 15 20:22:02 2021 +0100
+
+    init: Add more properties to spoof.
+
+Author: jhenrique09 <jhsv09@gmail.com>
+Date:   Tue Aug 23 17:11:54 2022 -0300
+
+    init: Spoof more props
+
+    Change-Id: Ic0ddbd6a0dd40c877248f7864082eddab2b32366
+
+Author: xyyx <xyyx@mail.ru>
+Date:   Thu May 16 09:55:48 2024 +0530
+
+    safetynet: Add more keys to spoof
+
+    Signed-off-by: Jayant-Deshmukh <jayantdeshmuk008@gmail.com>
+    Signed-off-by: AnierinB <anierin@evolution-x.org>
+
+Author: AnierinB <anierin@evolution-x.org>
+Date:   Fri Jul 19 17:27:59 2024 +0000
+
+    init: Conditionally spoof ro.product.first_api_level to 32 [2/2]
+
+    Devices that shipped on API 33 or higher need to set
+    ro.product.first_api_level to 32 in order to pass integrity.
+
+    Set SPOOF_FIRST_API_LEVEL_32 := true in BoardConfig*.mk to enable.
+
+    Signed-off-by: AnierinB <anierin@evolution-x.org>
+
+Author: chiteroman <chiteroman@users.noreply.github.com>
+Date:   Wed Jul 10 01:49:22 2024 -0400
+
+    init: Spoof additional props
+
+    Change-Id: I3a22f2a923628c54462ed878f2c98a228d355f60
+    Signed-off-by: Alvin Francis <nivlafx@gmail.com>
+    Signed-off-by: AnierinB <anierin@evolution-x.org>
+
+Author: minaripenguin <minaripenguin@users.noreply.github.com>
+Date:   Thu Aug 22 12:09:57 2024 +0800
+
+    Spoof encrytion prop as encrypted
+
+    * reference: https://github.com/RisingOS-staging/android_vendor_rising/commit/deae9373dcd0d93f09548ee5ef53a517e7cad2f4
+
+    Signed-off-by: minaripenguin <minaripenguin@users.noreply.github.com>
+    Signed-off-by: tejas101k <tejassingh649@rediffmail.com>
+
+Author: Pranav Vashi <neobuddy89@gmail.com>
+Date:   Fri Oct 22 04:07:18 2021 +0530
+
+    init: Do not set safety net props for ENG builds
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+Author: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date:   Thu Oct 23 17:55:24 2025 +0800
+
+    [BUGFIX] fix and improve safetynet property spoofing
+
+    InitPropertySet cant write ro properties due to permission checks
+
+    command
+    adb shell "getprop | grep -E 'ro.boot.flash.locked|ro.boot.vbmeta.device_state|ro.boot.verifiedbootstate|ro.boot.veritymode|ro.boot.warranty_bit|ro.warranty_bit|ro.debuggable|ro.force.debuggable|ro.adb.secure|ro.secure|ro.bootimage.build.type|ro.build.type|ro.build.keys|ro.build.tags|ro.system.build.tags|ro.product.build.type|ro.odm.build.type|ro.system.build.type|ro.system_ext.build.type|ro.vendor.build.type|ro.vendor_dlkm.build.type|ro.vendor.boot.warranty_bit|ro.vendor.warranty_bit|vendor.boot.vbmeta.device_state|vendor.boot.verifiedbootstate|oplusboot.verifiedbootstate|sys.oem_unlock_allowed'"
+
+    output
+    [oplusboot.verifiedbootstate]: [green]
+    [ro.adb.secure]: [1]
+    [ro.appcompat_override.ro.boot.verifiedbootstate]: [green]
+    [ro.boot.flash.locked]: [1]
+    [ro.boot.vbmeta.device_state]: [locked]
+    [ro.boot.verifiedbootstate]: [green]
+    [ro.boot.veritymode]: [enforcing]
+    [ro.boot.warranty_bit]: [0]
+    [ro.bootimage.build.type]: [user]
+    [ro.build.keys]: [release-keys]
+    [ro.build.tags]: [release-keys]
+    [ro.build.type]: [user]
+    [ro.debuggable]: [0]
+    [ro.force.debuggable]: [0]
+    [ro.odm.build.type]: [user]
+    [ro.product.build.type]: [user]
+    [ro.secure]: [1]
+    [ro.system.build.tags]: [release-keys]
+    [ro.system.build.type]: [user]
+    [ro.system_ext.build.type]: [user]
+    [ro.vendor.boot.warranty_bit]: [0]
+    [ro.vendor.build.type]: [user]
+    [ro.vendor.warranty_bit]: [0]
+    [ro.vendor_dlkm.build.type]: [user]
+    [ro.warranty_bit]: [0]
+    [sys.oem_unlock_allowed]: [0]
+    [vendor.boot.vbmeta.device_state]: [locked]
+    [vendor.boot.verifiedbootstate]: [green]
+
+    Change-Id: I561a3bc6423c57c0ad905ce7bed84aabf15fe23a
+    Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+
+Author: Pranav Vashi <neobuddy89@gmail.com>
+Date:   Sun Oct 26 21:55:29 2025 +0530
+
+    init: Add more properties for spoof
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+Author: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date:   Sat Dec 27 09:09:54 2025 +0800
+
+    [vbmeta] fixing abnormal state
+
+    Change-Id: I20cd4d4efc12e81ffa690c3cceca13f771f584cc
+    Signed-off-by: Dmitrii <bankersenator@gmail.com>
+
+Author: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date:   Tue Mar 17 10:52:47 2026 +0800
+
+    [ax_custom_rom_hide] adding dir|permissions
+
+    Change-Id: I0a442edc8dda84be8c9bbc469fc028d369a71ae7
+    Signed-off-by: Dmitrii <bankersenator@gmail.com>
+
+Author: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date:   Sun Mar 22 08:42:11 2026 +0800
+
+    [init] adding tricky store port
+
+    Change-Id: I718140bf9ea34ba16b5e304a9cdc38ef05283191
+    Signed-off-by: Dmitrii <bankersenator@gmail.com>
+
+Author: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date:   Thu Dec 25 14:14:05 2025 +0800
+
+    [init] adding pif
+
+    Change-Id: I3a86b18b30333e2d9b21e08e75097b0a53856cad
+    Signed-off-by: Dmitrii <bankersenator@gmail.com>
+
+Author: Joey <joey@evolution-x.org>
+Date:   Fri Apr 10 15:25:31 2026 +0900
+
+    init.rc: fix SELinux label regression on dirty flash for adb spoofing dirs
+
+    The broad `restorecon --recursive --skip-ce /data` call in post-fs-data
+    was silently overwriting the SELinux labels applied to /data/adb/tricky_store,
+    /data/adb/playintegrityfix, and /data/adb/gameprops earlier in the same
+    trigger. On a dirty flash, pre-existing files under these paths retained
+    their old adb_data_file label instead of the correct pif_data_file,
+    trickystore_data_file, and gameprops_data_file labels, causing EACCES
+    denials when system_app attempted to read or write those paths.
+
+    Fix this by re-applying restorecon_recursive on the affected directories
+    immediately after the broad restorecon call in post-fs-data, and again
+    in the boot trigger to catch any files written by Magisk or other root
+    processes after post-fs-data completes.
+
+    This ensures correct labeling survives both dirty flashes and normal
+    boots without requiring a data wipe.
+
+Author: Pranav Vashi <neobuddy89@gmail.com>
+Date:   Tue Apr 14 15:12:02 2026 +0530
+
+    init: Move trickystore, pif and game props spoof
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+Author: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date:   Sat Apr 25 11:00:15 2026 +0900
+
+    init: clean up data/adb crufts
+
+Author: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date:   Sat Apr 25 17:08:18 2026 +0900
+
+    init: strengthen spoofing and add debug toggle
+
+    Pulls in several improvements from AxionOS to make the property
+    spoofing more robust and flexible:
+
+    - Expand is_exempt() to cover persist.sys.* and logpersistd,
+      allowing runtime property overrides without SELinux denials
+
+    - Remove init.svc.adbd from the write-once property guard in
+      PropertySet() to allow dynamic ADB state control
+
+    - Add ro.system_dlkm.build.type to SetSafetyNetProps() to cover
+      a missing partition build type prop
+
+    - Add LoadReleaseBuildProperties() to sanitize ro.build.flavor
+      (strips lineage_ prefix, replaces userdebug with user) and
+      simplify ro.build.display.id to the numeric build token only
+
+    - Add LoadDebugProperties() which reads persist.sys.ax_debug_enabled
+      at runtime to conditionally enable ADB and debuggable props without
+      requiring a rebuild
+
+    - Update update_sys_usb_config() to respect the debug toggle when
+      deciding whether to enable ADB over USB
+
+    - Move LoadDebugProperties() and LoadVbMetaOverrides() into
+      HandleInitSocket() with a scoped weaken_prop_override_security
+      window so they apply correctly after persistent props are loaded
+
+    Requires #include <sstream> for LoadReleaseBuildProperties().
+
+    Co-authored-by: Joey <joey@evolution-x.org>
+
+Author: Dmitrii <bankersenator@gmail.com>
+Date:   Thu Apr 16 03:59:32 2026 +0300
+
+    core: fix vbmeta digest
+
+    Signed-off-by: Dmitrii <bankersenator@gmail.com>
+
+Author: Pranav Vashi <neobuddy89@gmail.com>
+Date:   Sun Oct 4 01:41:36 2026 +0530
+
+    init: Remove sys property triggering custom rom detect
+
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+Author: Yumi Yukimura <me.cafebabe@gmail.com>
+Date:   Mon Jan 12 00:19:12 2026 +0800
+
+    Revert "libprocessgroup: CgroupSetup should fail if a required controller fails to mount"
+
+    This reverts commit 70daa2851508e56af3fcf685851b40f7c7f997d0.
+
+    Change-Id: Ie90acc0becd6c95865551b733883570a0d823246
+
+Author: sidharthify <wednisegit@gmail.com>
+Date:   Fri Oct 30 20:10:31 2026 +0530
+
+    init: Drop SELinux exemption for persist.sys props
+
+    is_exempt() skipped CheckMacPerms() for any name containing
+    "persist.sys.", "logpersistd" or "ro.boot.vbmeta.". The property socket
+    is open to every domain, so an untrusted app could set any persist.sys.
+    prop, persist.sys.debug_enabled included, which gets it adb root
+    without auth on the next boot.
+
+    persist.sys.pif.* already has its own label that system_server can set.
+
+    Change-Id: I856d850e7a74cb67f19c0bf13c01417e758db0bd
+    Signed-off-by: sidharthify <wednisegit@gmail.com>
+
+Author: sidharthify <wednisegit@gmail.com>
+Date:   Fri Oct 30 20:10:48 2026 +0530
+
+    init: Don't turn off adb auth with persist.sys.debug_enabled
+
+    * debug mode only needs adb root, ro.adb.secure=0 also let any computer
+      in without the RSA prompt
+
+    Change-Id: Ibd09258907099426c094d47d0464fed447dc2c67
+    Signed-off-by: sidharthify <wednisegit@gmail.com>
+
+Author: sidharthify <wednisegit@gmail.com>
+Date:   Fri Oct 30 20:11:05 2026 +0530
+
+    init.rc: Don't wipe /data/adb spoofing dirs
+
+    We never kept anything there, but Magisk's TrickyStore and PIF modules
+    do, so the first boot of this wiped their keybox and target lists for
+    rooted users.
+
+    Change-Id: I73581d51c39186b6490d2c3ec13ae9ee9a14661c
+    Signed-off-by: sidharthify <wednisegit@gmail.com>
+
+Author: sidharthify <wednisegit@gmail.com>
+Date:   Fri Oct 30 20:25:34 2026 +0530
+
+    init: Redo spoofed property overrides
+
+    Every override had its own copy of PropertySetNoSocket() plus success
+    and error logging, so each boot dumped around 45 INFO lines into the
+    log for props that are meant to look untouched. vbmeta size was also
+    probed through the block device even when the bootloader had already
+    set it.
+
+    Fold them into OverrideProperty(), which only logs failures, and make
+    the helpers static.
+
+    Change-Id: Icf7e5cb430086f4c3009abf75b1b43ac2d59176a
+    Signed-off-by: sidharthify <wednisegit@gmail.com>
+
+Author: sidharthify <wednisegit@gmail.com>
+Date:   Fri Oct 30 20:25:34 2026 +0530
+
+    init: Keep ro.boot.vbmeta. props write-once
+
+    * the vbmeta overrides already run inside the weakened window, and the
+      only other writer (AttestationUtils.setVbmetaDigestProp()) only runs
+      when the digest is missing, which LoadVbMetaOverrides() never leaves it
+
+    Change-Id: Ibdd0aecc4f67df60c4d41e6a1468dd32dead9dc9
+    Signed-off-by: sidharthify <wednisegit@gmail.com>
+
+Author: sidharthify <wednisegit@gmail.com>
+Date:   Mon Nov 2 20:16:55 2026 +0530
+
+    init: Let ro.appcompat_override. props be set again
+
+    - SpoofManager keeps DroidGuard's per-process overrides there and has to
+      update them whenever the PIF config changes. only processes zygote
+      turns the overrides on for ever read them, and sepolicy still decides
+      who can set them
+
+    Change-Id: I599305243ee23a1f81c2eb19b6bfdd5cabdeb9c6
+    Signed-off-by: sidharthify <wednisegit@gmail.com>
+
+Author: Ashwin Devi Srinivasan <ashwin@ashds.dev>
+Date:   Thu Nov 5 18:08:00 2026 +0400
+
+    init: Keep the real vbmeta measurement and fail closed on cgroup setup
+
+    Stop filling an empty ro.boot.vbmeta.digest with std::hash and an empty
+    ro.boot.vbmeta.size with the vbmeta partition's block size, or 4096 when
+    that partition cannot be opened. Those are not the AVB measurement, so
+    they cannot match the boot hash key attestation reports. The bootloader
+    values stay as they are. The verified-boot property overrides are
+    unchanged.
+
+    A cgroup controller that fails to set up stops CgroupSetup again, and an
+    optional v2 controller that cannot be created is still optional. Continuing
+    after that failure left the device with a partial cgroup hierarchy.
+
+Author: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date:   Mon Nov 16 11:48:59 2026 +0400
+
+    init: Fixing abnormal vbmeta state
+
+    Change-Id: I20cd4d4efc12e81ffa690c3cceca13f771f584cc
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+Author: Ashwin Devi Srinivasan <ashwin@ashds.dev>
+Date:   Tue Nov 17 21:18:56 2026 +0400
+
+    init: Report a locked bootloader
+
+    Some bootloaders set ro.boot.bl_state=2 and ro.boot.write_protect=0,
+    which apps read as unlocked. Override them along with the other
+    locked boot props.
+
+    Change-Id: I80e834e0d7396d1ea66ca081b93cf312317e582d
+
+Co-authored-by: sidharthify <wednisegit@gmail.com>
+Change-Id: I7a2c0f58c2f1a534f0f0be1c6a37d69f0e6e1b7d
+---
+ init/Android.bp           |   7 ++
+ init/property_service.cpp | 151 ++++++++++++++++++++++++++++++++++++--
+ 2 files changed, 152 insertions(+), 6 deletions(-)
+
+diff --git a/init/Android.bp b/init/Android.bp
+index 703542f34..0db441dfb 100644
+--- a/init/Android.bp
++++ b/init/Android.bp
+@@ -130,6 +130,7 @@ libinit_cc_defaults {
+         "-DREBOOT_BOOTLOADER_ON_PANIC=0",
+         "-DSHUTDOWN_ZERO_TIMEOUT=0",
+         "-DWORLD_WRITABLE_KMSG=0",
++        "-DSPOOF_SAFETYNET=1",
+         "-Wall",
+         "-Werror",
+         "-Wextra",
+@@ -159,6 +160,8 @@ libinit_cc_defaults {
+             cppflags: [
+                 "-USHUTDOWN_ZERO_TIMEOUT",
+                 "-DSHUTDOWN_ZERO_TIMEOUT=1",
++                "-USPOOF_SAFETYNET",
++                "-DSPOOF_SAFETYNET=0",
+             ],
+         },
+         uml: {
+@@ -236,6 +239,7 @@ cc_defaults {
+     defaults: [
+         "init_defaults",
+         "selinux_policy_version",
++        "spoof_first_api_level_32_defaults",
+     ],
+     srcs: init_common_sources + init_device_sources,
+     export_include_dirs: ["."],
+@@ -493,6 +497,7 @@ init_first_stage_cc_defaults {
+         "-DSHUTDOWN_ZERO_TIMEOUT=0",
+         "-DLOG_UEVENTS=0",
+         "-DSEPOLICY_VERSION=30", // TODO(jiyong): externalize the version number
++        "-DSPOOF_SAFETYNET=1",
+     ] + GLOBAL_HWASAN_OPTIONS,
+ 
+     product_variables: {
+@@ -522,6 +527,8 @@ init_first_stage_cc_defaults {
+             cflags: [
+                 "-USHUTDOWN_ZERO_TIMEOUT",
+                 "-DSHUTDOWN_ZERO_TIMEOUT=1",
++                "-USPOOF_SAFETYNET",
++                "-DSPOOF_SAFETYNET=0",
+             ],
+         },
+     },
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index 89adf3331..ff2644473 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -17,12 +17,14 @@
+ #include "property_service.h"
+ 
+ #include <android/api-level.h>
++#include <algorithm>
+ #include <ctype.h>
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <inttypes.h>
+ #include <limits.h>
+ #include <netinet/in.h>
++#include <sstream>
+ #include <stdarg.h>
+ #include <stddef.h>
+ #include <stdio.h>
+@@ -109,6 +111,7 @@ static bool persistent_properties_loaded = false;
+ static int from_init_socket = -1;
+ static int init_socket = -1;
+ static bool accept_messages = false;
++static bool weaken_prop_override_security = false;
+ [[clang::no_destroy]] static std::mutex accept_messages_lock;
+ [[clang::no_destroy]] static std::mutex selinux_check_access_lock;
+ [[clang::no_destroy]] static std::thread property_service_thread;
+@@ -397,8 +400,10 @@ static std::optional<uint32_t> PropertySet(const std::string& name, const std::s
+     } else {
+         prop_info* pi = (prop_info*)__system_property_find(name.c_str());
+         if (pi != nullptr) {
+-            // ro.* properties are actually "write-once".
+-            if (StartsWith(name, "ro.")) {
++            // ro.* properties are actually "write-once", unless init is overriding them
++            if (StartsWith(name, "ro.") && !StartsWith(name, "ro.appcompat_override.") &&
++                !StartsWith(name, "ro.boot.vbmeta.") &&
++                !weaken_prop_override_security) {
+                 *error = "Read-only property was already set";
+                 return {PROP_ERROR_READ_ONLY_PROPERTY};
+             }
+@@ -495,6 +500,18 @@ bool CheckControlPropertyPerms(const std::string& name, const std::string& value
+     return CheckMacPerms(control_string_full, target_context_full, source_context.c_str(), cr);
+ }
+ 
++static bool is_exempt(const std::string& name, const std::string& source_context) {
++    static const std::vector<std::string> exemption_list = {
++        "ro.boot.vbmeta.",
++    };
++
++    return std::any_of(exemption_list.begin(), exemption_list.end(),
++        [&](const std::string& exempt) {
++            return name.find(exempt) != std::string::npos ||
++                   source_context.find(exempt) != std::string::npos;
++        });
++}
++
+ // This returns one of the enum of PROP_SUCCESS or PROP_ERROR*.
+ uint32_t CheckPermissions(const std::string& name, const std::string& value,
+                           const std::string& source_context, const ucred& cr, std::string* error) {
+@@ -517,7 +534,8 @@ uint32_t CheckPermissions(const std::string& name, const std::string& value,
+     const char* type = nullptr;
+     property_info_area->GetPropertyInfo(name.c_str(), &target_context, &type);
+ 
+-    if (!CheckMacPerms(name, target_context, source_context.c_str(), cr)) {
++    if (!is_exempt(name, source_context) &&
++        !CheckMacPerms(name, target_context, source_context.c_str(), cr)) {
+         // Info about contexts are available also in the selinux denials in the kernel message,
+         // but they may be suppressed by the ratelimiter, in which case this log from init can be
+         // helpful.
+@@ -853,15 +871,20 @@ static void LoadPropertiesFromSecondStageRes(std::map<std::string, std::string>*
+ // on runtime.
+ static void update_sys_usb_config() {
+     // emulators don't have USB, they enable adb another way.
+-    const bool add_adb_func = android::base::GetBoolProperty("ro.debuggable", false) &&
++    const char* DEBUG_PROP = "persist.sys.debug_enabled";
++    std::string debug_value = GetProperty(DEBUG_PROP, "0");
++    bool debug_enabled = debug_value == "1";
++
++    const bool add_adb_func = !android::base::GetBoolProperty("ro.adb.secure", true) &&
+                               android::base::GetBoolProperty("ro.adb.has_usb", true);
+ 
+     std::string config = android::base::GetProperty("persist.sys.usb.config", "");
+     // b/150130503, add (config == "none") condition here to prevent appending
+     // ",adb" if "none" is explicitly defined in default prop.
+     if (config.empty() || config == "none") {
+-        InitPropertySet("persist.sys.usb.config", add_adb_func ? "adb" : "none");
+-    } else if (add_adb_func && config.find("adb") == std::string::npos &&
++        InitPropertySet("persist.sys.usb.config",
++                        (add_adb_func || debug_enabled) ? "adb" : "none");
++    } else if ((add_adb_func || debug_enabled) && config.find("adb") == std::string::npos &&
+                config.length() + 4 < PROP_VALUE_MAX) {
+         config.append(",adb");
+         InitPropertySet("persist.sys.usb.config", config);
+@@ -1146,6 +1169,102 @@ static void property_initialize_ro_vendor_api_level() {
+     }
+ }
+ 
++static void OverrideProperty(const std::string& name, const std::string& value) {
++    std::string error;
++    uint32_t res = PropertySetNoSocket(name, value, &error);
++    if (res != PROP_SUCCESS) {
++        LOG(ERROR) << "Failed to override " << name << " with '" << value << "': " << error
++                   << " (" << res << ")";
++    }
++}
++
++static void SetSafetyNetProps() {
++    static const std::pair<const char*, const char*> props[] = {
++        {"ro.boot.flash.locked", "1"},
++        {"ro.boot.vbmeta.device_state", "locked"},
++        {"ro.boot.vbmeta.hash_alg", "sha256"},
++        {"ro.boot.vbmeta.avb_version", "1.0"},
++        {"ro.boot.vbmeta.invalidate_on_error", "yes"},
++        {"ro.boot.verifiedbootstate", "green"},
++        {"ro.boot.veritymode", "enforcing"},
++        {"ro.boot.warranty_bit", "0"},
++        {"ro.boot.bl_state", "0"},
++        {"ro.boot.write_protect", "1"},
++        {"ro.warranty_bit", "0"},
++        {"ro.debuggable", "0"},
++        {"ro.force.debuggable", "0"},
++        {"ro.adb.secure", "1"},
++        {"ro.secure", "1"},
++        {"ro.bootimage.build.type", "user"},
++        {"ro.build.type", "user"},
++        {"ro.build.keys", "release-keys"},
++        {"ro.build.tags", "release-keys"},
++        {"ro.system.build.tags", "release-keys"},
++        {"ro.product.build.type", "user"},
++        {"ro.system_dlkm.build.type", "user"},
++        {"ro.odm.build.type", "user"},
++        {"ro.system.build.type", "user"},
++        {"ro.system_ext.build.type", "user"},
++        {"ro.vendor.build.type", "user"},
++        {"ro.vendor_dlkm.build.type", "user"},
++        {"ro.vendor.boot.warranty_bit", "0"},
++        {"ro.vendor.warranty_bit", "0"},
++        {"vendor.boot.vbmeta.device_state", "locked"},
++        {"vendor.boot.verifiedbootstate", "green"},
++        {"oplusboot.verifiedbootstate", "green"},
++        {"ro.oem_unlock_supported", "0"},
++        {"ro.crypto.state", "encrypted"},
++        {"ro.is_ever_orange", "0"},
++        {"ro.secureboot.devicelock", "1"},
++        {"ro.secureboot.lockstate", "locked"},
++#ifdef SPOOF_FIRST_API_LEVEL_32
++        {"ro.product.first_api_level", "32"},
++#endif
++    };
++
++    for (const auto& [name, value] : props) {
++        OverrideProperty(name, value);
++    }
++}
++
++static void LoadDebugProperties() {
++    const bool debug_enabled = android::base::GetBoolProperty("persist.sys.debug_enabled", false);
++    if (debug_enabled) {
++        LOG(INFO) << "persist.sys.debug_enabled is set, enabling adb root";
++    }
++
++    OverrideProperty("service.adb.root", debug_enabled ? "1" : "0");
++    OverrideProperty("ro.debuggable", debug_enabled ? "1" : "0");
++    OverrideProperty("ro.force.debuggable", debug_enabled ? "1" : "0");
++}
++
++static void LoadReleaseBuildProperties() {
++    std::string flavor = android::base::GetProperty("ro.build.flavor", "");
++    if (!flavor.empty()) {
++        for (const char* prefix : {"lineage_", "pixelos_"}) {
++            if (StartsWith(flavor, prefix)) {
++                flavor.erase(0, strlen(prefix));
++                break;
++            }
++        }
++        size_t pos = flavor.find("userdebug");
++        if (pos != std::string::npos) {
++            flavor.replace(pos, std::string("userdebug").length(), "user");
++        }
++        OverrideProperty("ro.build.flavor", flavor);
++    }
++
++    std::istringstream display_id(android::base::GetProperty("ro.build.display.id", ""));
++    std::string token;
++    while (display_id >> token) {
++        if (token.find('.') != std::string::npos &&
++            std::any_of(token.begin(), token.end(), ::isdigit)) {
++            OverrideProperty("ro.build.display.id", token);
++            break;
++        }
++    }
++}
++
+ void PropertyLoadBootDefaults() {
+     // We read the properties and their values into a map, in order to always allow properties
+     // loaded in the later property files to override the properties in loaded in the earlier
+@@ -1240,6 +1359,10 @@ void PropertyLoadBootDefaults() {
+         }
+     }
+ 
++    // ro.* is write-once. The kernel cmdline has already set the boot properties,
++    // so the overrides below have to run while that restriction is lifted.
++    weaken_prop_override_security = true;
++
+     // Update with vendor-specific property runtime overrides
+     vendor_load_properties();
+ 
+@@ -1248,6 +1371,16 @@ void PropertyLoadBootDefaults() {
+     property_initialize_ro_cpu_abilist();
+     property_initialize_ro_vendor_api_level();
+ 
++    if (SPOOF_SAFETYNET) {
++      if (!IsRecoveryMode()) {
++        SetSafetyNetProps();
++      }
++    }
++
++    LoadReleaseBuildProperties();
++
++    weaken_prop_override_security = false;
++
+     update_sys_usb_config();
+ }
+ 
+@@ -1465,6 +1598,12 @@ static void HandleInitSocket() {
+                 // Always enable usb adb if device is booted with debug ramdisk.
+                 update_sys_usb_config();
+             }
++            weaken_prop_override_security = true;
++
++            LoadDebugProperties();
++
++            weaken_prop_override_security = false;
++
+             InitPropertySet("ro.persistent_properties.ready", "true");
+             persistent_properties_loaded = true;
+             break;
+-- 
+2.43.0
+

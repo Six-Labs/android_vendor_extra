@@ -1,0 +1,69 @@
+From 941cda268f86101294a16b66ed1a5ee355e53470 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Thu, 23 Apr 2026 09:03:28 +0800
+Subject: [PATCH 11/31] custom_rom_hide: hardcoding custom rom hide app white
+ list
+
+platform apps like updater, have uid greater than system uids
+
+Change-Id: Iea1ccea49ec0f6bc5227e59c40c6c90382b02090
+Signed-off-by: rmp22 <195054967+rmp22@users.noreply.github.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ libc/bionic/custom_rom_hide.cpp | 39 ++++++++++++++++++++++++++++++++-
+ 1 file changed, 38 insertions(+), 1 deletion(-)
+
+diff --git a/libc/bionic/custom_rom_hide.cpp b/libc/bionic/custom_rom_hide.cpp
+index 96af6afcf..2ee253338 100644
+--- a/libc/bionic/custom_rom_hide.cpp
++++ b/libc/bionic/custom_rom_hide.cpp
+@@ -103,8 +103,45 @@ static inline ssize_t raw_readlinkat(const char* path, char* buf, size_t size) {
+     return syscall(__NR_readlinkat, AT_FDCWD, path, buf, size);
+ }
+ 
++static const char* const kAllowlistedPackages[] = {
++    "org.lineageos.updater",
++    nullptr
++};
++
++static bool compute_allowlisted() {
++    int fd = raw_openat("/proc/self/cmdline", O_RDONLY);
++    if (fd < 0) return false;
++
++    char cmdline[256];
++    ssize_t n = raw_read(fd, cmdline, sizeof(cmdline) - 1);
++    raw_close(fd);
++    if (n <= 0) return false;
++    cmdline[n] = '\0';
++
++    char* colon = strchr(cmdline, ':');
++    if (colon) *colon = '\0';
++
++    for (const char* const* p = kAllowlistedPackages; *p; ++p) {
++        if (strcmp(cmdline, *p) == 0) return true;
++    }
++    return false;
++}
++
++static bool is_allowlisted_process() {
++    static pid_t cached_pid = -1;
++    static bool cached_value = false;
++    pid_t cur = getpid();
++    if (cur == cached_pid) return cached_value;
++    bool result = compute_allowlisted();
++    cached_value = result;
++    cached_pid = cur;
++    return result;
++}
++
+ static bool is_app_process() {
+-    return (getuid() % AID_USER_OFFSET) >= AID_APP_START;
++    if ((getuid() % AID_USER_OFFSET) < AID_APP_START) return false;
++    if (is_allowlisted_process()) return false;
++    return true;
+ }
+ 
+ static const char* path_basename(const char* path) {
+-- 
+2.43.0
+

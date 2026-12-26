@@ -1,0 +1,53 @@
+From a012a332d4a1d9c15fbef879168526c4aacc6a25 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Mon, 20 Apr 2026 22:12:20 +0530
+Subject: [PATCH 08/31] custom_rom_hide: Remove recovery paths
+
+* Breaks OTA on A-only devices.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ libc/bionic/custom_rom_hide.cpp | 20 --------------------
+ 1 file changed, 20 deletions(-)
+
+diff --git a/libc/bionic/custom_rom_hide.cpp b/libc/bionic/custom_rom_hide.cpp
+index a49c92add..7d9c2fcfd 100644
+--- a/libc/bionic/custom_rom_hide.cpp
++++ b/libc/bionic/custom_rom_hide.cpp
+@@ -49,18 +49,6 @@ static const char* const kDirParents[] = {
+     nullptr
+ };
+ 
+-static const char* const kBlockedExactPaths[] = {
+-    "/system/bin/install-recovery.sh",
+-    "/sbin/recovery",
+-    "/tmp/recovery.log",
+-    nullptr
+-};
+-
+-static const PrefixEntry kRecoveryPrefixes[] = {
+-    PE("/cache/recovery/"),
+-    {nullptr, 0}
+-};
+-
+ static const char* const kProcFilterKeywords[] = {
+     "lineage", "Lineage", "crdroid", "crDroid", "omnirom",
+     "aospa",
+@@ -156,14 +144,6 @@ static bool is_rom_path(const char* path) {
+         clean = stack_buf;
+     }
+ 
+-    for (const char* const* p = kBlockedExactPaths; *p; ++p) {
+-        if (strcmp(clean, *p) == 0) return true;
+-    }
+-
+-    for (const PrefixEntry* p = kRecoveryPrefixes; p->str; ++p) {
+-        if (strncmp(clean, p->str, p->len) == 0) return true;
+-    }
+-
+     if (is_blocked_dir(clean)) return true;
+     return false;
+ }
+-- 
+2.43.0
+

@@ -1,0 +1,94 @@
+From f4ba5ce34c29655735d612cd648a17ad984a207d Mon Sep 17 00:00:00 2001
+From: Ashwin Devi Srinivasan <ashwin@ashds.dev>
+Date: Mon, 21 Dec 2026 20:13:28 +0400
+Subject: [PATCH 4/4] Settings: Use TrickyStoreTargets for target lists
+
+The framework moved the default target and Xposed package lists out of
+TrickyStoreService. Read them from TrickyStoreTargets instead.
+
+Depends on: frameworks/base "spoof: Keep TrickyStore package lists out of app processes" Id169ef9a4164eb33f58ebe18b18763d4ed37db53
+
+Change-Id: I7f22549c162ed978bad7d1918d00737fd51aacdd
+---
+ .../android/settings/system/spoof/SpoofAppListFragment.java | 6 +++---
+ src/com/android/settings/system/spoof/SpoofStore.java       | 4 ++--
+ .../android/settings/system/spoof/TrickyStoreSettings.java  | 3 ++-
+ 3 files changed, 7 insertions(+), 6 deletions(-)
+
+diff --git a/src/com/android/settings/system/spoof/SpoofAppListFragment.java b/src/com/android/settings/system/spoof/SpoofAppListFragment.java
+index a182d49e81a..c4d15e95381 100644
+--- a/src/com/android/settings/system/spoof/SpoofAppListFragment.java
++++ b/src/com/android/settings/system/spoof/SpoofAppListFragment.java
+@@ -22,7 +22,7 @@ import android.content.pm.ApplicationInfo;
+ import android.content.pm.PackageManager;
+ import android.os.Bundle;
+ import android.provider.Settings;
+-import android.security.trickystore.TrickyStoreService;
++import android.security.trickystore.TrickyStoreTargets;
+ 
+ import androidx.appcompat.app.AlertDialog;
+ import androidx.preference.CheckBoxPreference;
+@@ -161,7 +161,7 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
+         if (mode() == Mode.TRICKY) {
+             if (SpoofStore.getString(cr, Settings.Secure.SPOOF_TRICKYSTORE_TARGET) == null) {
+                 SpoofStore.putString(cr, Settings.Secure.SPOOF_TRICKYSTORE_TARGET,
+-                        TrickyStoreService.DEFAULT_TARGET_LIST);
++                        TrickyStoreTargets.DEFAULT_TARGET_LIST);
+             }
+         }
+     }
+@@ -194,7 +194,7 @@ public abstract class SpoofAppListFragment extends SettingsPreferenceFragment {
+             boolean isSystem = (info.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+             boolean isSelected = selected.contains(info.packageName);
+             if (mode() == Mode.TRICKY
+-                    && TrickyStoreService.XPOSED_PACKAGES.contains(info.packageName)) {
++                    && TrickyStoreTargets.XPOSED_PACKAGES.contains(info.packageName)) {
+                 continue;
+             }
+             if (hidden.contains(info.packageName) && !isSelected) continue;
+diff --git a/src/com/android/settings/system/spoof/SpoofStore.java b/src/com/android/settings/system/spoof/SpoofStore.java
+index fae0715d6ae..05bcb936c4b 100644
+--- a/src/com/android/settings/system/spoof/SpoofStore.java
++++ b/src/com/android/settings/system/spoof/SpoofStore.java
+@@ -22,7 +22,7 @@ import android.content.Context;
+ import android.net.Uri;
+ import android.provider.Settings;
+ import android.security.trickystore.KeyBoxManager;
+-import android.security.trickystore.TrickyStoreService;
++import android.security.trickystore.TrickyStoreTargets;
+ import android.text.TextUtils;
+ import android.util.Base64;
+ import android.util.Log;
+@@ -144,7 +144,7 @@ final class SpoofStore {
+ 
+     static void resetDefaults(ContentResolver cr) {
+         putString(cr, Settings.Secure.SPOOF_TRICKYSTORE_TARGET,
+-                TrickyStoreService.DEFAULT_TARGET_LIST);
++                TrickyStoreTargets.DEFAULT_TARGET_LIST);
+         putString(cr, Settings.Secure.SPOOF_TRICKYSTORE_PATCH, "");
+         putString(cr, Settings.Secure.SPOOF_PIF_CONFIG, "");
+     }
+diff --git a/src/com/android/settings/system/spoof/TrickyStoreSettings.java b/src/com/android/settings/system/spoof/TrickyStoreSettings.java
+index 2e357eb1b68..c974a95fa10 100644
+--- a/src/com/android/settings/system/spoof/TrickyStoreSettings.java
++++ b/src/com/android/settings/system/spoof/TrickyStoreSettings.java
+@@ -22,6 +22,7 @@ import android.net.Uri;
+ import android.os.Bundle;
+ import android.provider.Settings;
+ import android.security.trickystore.TrickyStoreService;
++import android.security.trickystore.TrickyStoreTargets;
+ import android.widget.Toast;
+ 
+ import androidx.activity.result.ActivityResultLauncher;
+@@ -141,7 +142,7 @@ public class TrickyStoreSettings extends DashboardFragment {
+         Preference targets = findPreference("ts_targets");
+         if (targets != null) {
+             String list = SpoofStore.getString(cr, Settings.Secure.SPOOF_TRICKYSTORE_TARGET);
+-            if (list == null) list = TrickyStoreService.DEFAULT_TARGET_LIST;
++            if (list == null) list = TrickyStoreTargets.DEFAULT_TARGET_LIST;
+             int count = SpoofStore.readTargetMap(list).size();
+             targets.setSummary(getString(R.string.spoof_target_count, count));
+         }
+-- 
+2.43.0
+

@@ -1,0 +1,164 @@
+From cc398bfc5817bb0680b7595346b602c8708b096e Mon Sep 17 00:00:00 2001
+From: Dmitrii <bankersenator@gmail.com>
+Date: Wed, 1 Apr 2026 14:57:23 +0000
+Subject: [PATCH 03/31] custom_rom_hide: hide VINTF names
+
+Signed-off-by: Dmitrii <bankersenator@gmail.com>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ libc/bionic/custom_rom_hide.cpp | 85 +++++++++++++++++++++++++++++++++
+ libc/bionic/custom_rom_hide.h   |  1 +
+ libc/bionic/open.cpp            |  8 ++++
+ 3 files changed, 94 insertions(+)
+
+diff --git a/libc/bionic/custom_rom_hide.cpp b/libc/bionic/custom_rom_hide.cpp
+index ac2243c61..51c8ca59b 100644
+--- a/libc/bionic/custom_rom_hide.cpp
++++ b/libc/bionic/custom_rom_hide.cpp
+@@ -419,6 +419,91 @@ int custom_rom_hide_filter_sepolicy(const char* path) {
+     return mem_fd;
+ }
+ 
++static const char* const kVintfFilterPaths[] = {
++    "/system/etc/vintf/compatibility_matrix.xml",
++    "/system/etc/vintf/compatibility_matrix.device.xml",
++    "/vendor/etc/vintf/compatibility_matrix.xml",
++    "/vendor/etc/vintf/compatibility_matrix.device.xml",
++    "/product/etc/vintf/compatibility_matrix.xml",
++    "/product/etc/vintf/compatibility_matrix.device.xml",
++    "/system_ext/etc/vintf/compatibility_matrix.xml",
++    "/system_ext/etc/vintf/compatibility_matrix.device.xml",
++    "/odm/etc/vintf/compatibility_matrix.xml",
++    "/odm/etc/vintf/compatibility_matrix.device.xml",
++    "/system/etc/vintf/manifest.xml",
++    "/vendor/etc/vintf/manifest.xml",
++    "/product/etc/vintf/manifest.xml",
++    "/system_ext/etc/vintf/manifest.xml",
++    "/odm/etc/vintf/manifest.xml",
++    nullptr
++};
++
++static const char* const kVintfFilterKeywords[] = {
++    "lineage",
++    "Lineage",
++    "crdroid",
++    "crDroid",
++    nullptr
++};
++
++static bool is_vintf_filter_path(const char* path) {
++    for (const char* const* p = kVintfFilterPaths; *p; ++p) {
++        if (strcmp(path, *p) == 0) return true;
++    }
++    return false;
++}
++
++int custom_rom_hide_filter_vintf(const char* path) {
++    if (!is_app_process()) return -1;
++    if (!is_vintf_filter_path(path)) return -1;
++
++    size_t file_size = 0;
++    char* content = read_file_raw(path, &file_size);
++    if (!content) return -1;
++
++    int mem_fd = raw_memfd_create("vintf", 0);
++    if (mem_fd < 0) {
++        free(content);
++        return -1;
++    }
++
++    int skip_depth = 0;
++
++    char* pos = content;
++    while (*pos) {
++        char* eol = strchr(pos, '\n');
++        size_t line_len = eol ? static_cast<size_t>(eol - pos + 1) : strlen(pos);
++
++        char saved = pos[line_len];
++        pos[line_len] = '\0';
++
++        bool keyword_hit = line_contains_any(pos, kVintfFilterKeywords);
++
++        bool opens_block  = strstr(pos, "<hal")        != nullptr
++                         || strstr(pos, "<interface")   != nullptr;
++        bool closes_block = strstr(pos, "</hal>")       != nullptr
++                         || strstr(pos, "</interface>") != nullptr;
++
++        if (skip_depth > 0) {
++            if (opens_block)  skip_depth++;
++            if (closes_block) skip_depth--;
++        } else if (keyword_hit) {
++            if (opens_block && !closes_block) {
++                skip_depth = 1;
++            }
++        } else {
++            raw_write(mem_fd, pos, line_len);
++        }
++
++        pos[line_len] = saved;
++        pos += line_len;
++    }
++
++    free(content);
++    raw_lseek(mem_fd, 0, SEEK_SET);
++    return mem_fd;
++}
++
+ static const char* const kSpoofedEmptyProps[] = {
+     "ro.crdroid.version",
+     "ro.lineage.version",
+diff --git a/libc/bionic/custom_rom_hide.h b/libc/bionic/custom_rom_hide.h
+index 3fa3e0e63..307c3e371 100644
+--- a/libc/bionic/custom_rom_hide.h
++++ b/libc/bionic/custom_rom_hide.h
+@@ -24,6 +24,7 @@ __BEGIN_DECLS
+ bool custom_rom_hide_should_block(const char* path);
+ bool custom_rom_hide_should_block_at(int dirfd, const char* path);
+ bool custom_rom_hide_should_filter_dirent(int dirfd, const char* name);
++int custom_rom_hide_filter_vintf(const char* path);
+ int custom_rom_hide_filter_proc(const char* path);
+ int custom_rom_hide_filter_sepolicy(const char* path);
+ bool custom_rom_hide_should_spoof_prop(const char* name, char* value);
+diff --git a/libc/bionic/open.cpp b/libc/bionic/open.cpp
+index d6bf850ff..db6430638 100644
+--- a/libc/bionic/open.cpp
++++ b/libc/bionic/open.cpp
+@@ -67,6 +67,8 @@ int open(const char* pathname, int flags, ...) {
+ 
+   int filtered_fd = custom_rom_hide_filter_proc(pathname);
+   if (filtered_fd >= 0) return FDTRACK_CREATE(filtered_fd);
++  filtered_fd = custom_rom_hide_filter_vintf(pathname);
++  if (filtered_fd >= 0) return FDTRACK_CREATE(filtered_fd);
+   filtered_fd = custom_rom_hide_filter_sepolicy(pathname);
+   if (filtered_fd >= 0) return FDTRACK_CREATE(filtered_fd);
+ 
+@@ -83,6 +85,8 @@ int __open_2(const char* pathname, int flags) {
+   if (needs_mode(flags)) __fortify_fatal("open: called with O_CREAT/O_TMPFILE but no mode");
+   int filtered_fd = custom_rom_hide_filter_proc(pathname);
+   if (filtered_fd >= 0) return FDTRACK_CREATE_NAME("open", filtered_fd);
++  filtered_fd = custom_rom_hide_filter_vintf(pathname);
++  if (filtered_fd >= 0) return FDTRACK_CREATE_NAME("open", filtered_fd);
+   filtered_fd = custom_rom_hide_filter_sepolicy(pathname);
+   if (filtered_fd >= 0) return FDTRACK_CREATE_NAME("open", filtered_fd);
+   if (custom_rom_hide_should_block(pathname)) {
+@@ -105,6 +109,8 @@ int openat(int fd, const char *pathname, int flags, ...) {
+   if (fd == AT_FDCWD && pathname && pathname[0] == '/') {
+     int filtered_fd = custom_rom_hide_filter_proc(pathname);
+     if (filtered_fd >= 0) return FDTRACK_CREATE_NAME("openat", filtered_fd);
++    filtered_fd = custom_rom_hide_filter_vintf(pathname);
++    if (filtered_fd >= 0) return FDTRACK_CREATE_NAME("openat", filtered_fd);
+     filtered_fd = custom_rom_hide_filter_sepolicy(pathname);
+     if (filtered_fd >= 0) return FDTRACK_CREATE_NAME("openat", filtered_fd);
+   }
+@@ -123,6 +129,8 @@ int __openat_2(int fd, const char* pathname, int flags) {
+   if (fd == AT_FDCWD && pathname && pathname[0] == '/') {
+     int filtered_fd = custom_rom_hide_filter_proc(pathname);
+     if (filtered_fd >= 0) return FDTRACK_CREATE_NAME("openat", filtered_fd);
++    filtered_fd = custom_rom_hide_filter_vintf(pathname);
++    if (filtered_fd >= 0) return FDTRACK_CREATE_NAME("openat", filtered_fd);
+     filtered_fd = custom_rom_hide_filter_sepolicy(pathname);
+     if (filtered_fd >= 0) return FDTRACK_CREATE_NAME("openat", filtered_fd);
+   }
+-- 
+2.43.0
+

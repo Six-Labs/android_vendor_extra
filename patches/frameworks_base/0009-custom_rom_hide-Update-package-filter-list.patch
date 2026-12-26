@@ -1,0 +1,40 @@
+From 8071faa3d6eee6efc6ff4d6de4a0de1b36a93b47 Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sun, 13 Dec 2026 23:34:02 +0530
+Subject: [PATCH 09/10] custom_rom_hide: Update package filter list
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ .../java/com/android/server/pm/AppsFilterBase.java    | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/services/core/java/com/android/server/pm/AppsFilterBase.java b/services/core/java/com/android/server/pm/AppsFilterBase.java
+index a4938dce5b22..fe78629c1ff7 100644
+--- a/services/core/java/com/android/server/pm/AppsFilterBase.java
++++ b/services/core/java/com/android/server/pm/AppsFilterBase.java
+@@ -370,16 +370,17 @@ public abstract class AppsFilterBase implements AppsFilterSnapshot {
+     );
+ 
+     private static final String[] ROM_PACKAGE_PREFIXES = {
++            "org.calyxos.",
+             "org.lineageos.",
+-            "co.aospa.",
+-            "org.protonaosp.",
++            "org.lunaris.",
+             "org.omnirom.",
++            "org.protonaosp.",
++            "co.aospa.",
+             "com.android.axion.",
+             "com.axion.",
+-            "com.libremobileos.",
+             "com.crdroid.",
+-            "io.chaldeaprjkt.",
+-            "org.lunaris."
++            "com.libremobileos.",
++            "io.chaldeaprjkt."
+     };
+ 
+     public static boolean isHiddenPackage(@Nullable String packageName) {
+-- 
+2.43.0
+

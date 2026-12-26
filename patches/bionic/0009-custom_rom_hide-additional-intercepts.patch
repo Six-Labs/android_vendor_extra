@@ -1,0 +1,65 @@
+From d24b488d0a88a23fb29fe04b729b123636508bdc Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Wed, 27 May 2026 19:01:40 +0800
+Subject: [PATCH 09/31] custom_rom_hide: additional intercepts
+
+DexProtector uses system_property_foreach on its libalice.so lib
+
+Change-Id: Ib7a6fad83a46796e54328930fda1d7d10766f8a4
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ libc/bionic/custom_rom_hide.cpp     |  4 ++--
+ libc/bionic/system_property_api.cpp | 20 +++++++++++++++++++-
+ 2 files changed, 21 insertions(+), 3 deletions(-)
+
+diff --git a/libc/bionic/custom_rom_hide.cpp b/libc/bionic/custom_rom_hide.cpp
+index 7d9c2fcfd..96af6afcf 100644
+--- a/libc/bionic/custom_rom_hide.cpp
++++ b/libc/bionic/custom_rom_hide.cpp
+@@ -524,8 +524,8 @@ static const char* const kSpoofedEmptyProps[] = {
+ 
+ struct PropOverride { const char* name; const char* value; };
+ static const PropOverride kSpoofedValueProps[] = {
+-    {"ro.debuggable", "0"}, {"ro.build.type", "user"}, {"ro.secure", "1"},
+-    {"ro.adb.secure", "1"}, {"persist.sys.usb.config", "mtp"},
++    {"ro.debuggable", "0"}, {"ro.build.type", "user"}, {"ro.build.tags", "release-keys"},
++    {"ro.secure", "1"}, {"ro.adb.secure", "1"}, {"persist.sys.usb.config", "mtp"},
+     {"sys.usb.config", "mtp"}, {nullptr, nullptr}
+ };
+ 
+diff --git a/libc/bionic/system_property_api.cpp b/libc/bionic/system_property_api.cpp
+index ff1f7fa8e..80f2b381a 100644
+--- a/libc/bionic/system_property_api.cpp
++++ b/libc/bionic/system_property_api.cpp
+@@ -215,9 +215,27 @@ const prop_info* __system_property_find_nth(unsigned n) {
+   return system_properties.FindNth(n);
+ }
+ 
++struct ForeachOverrideCtx {
++    void (*original_callback)(const prop_info* pi, void* cookie);
++    void* original_cookie;
++};
++
++static void foreach_callback_intercept(const prop_info* pi, void* cookie) {
++    auto* ctx = static_cast<ForeachOverrideCtx*>(cookie);
++    char name_buf[PROP_NAME_MAX];
++    char value_buf[PROP_VALUE_MAX];
++    __system_property_read(pi, name_buf, value_buf);
++    if (custom_rom_hide_should_hide_prop(name_buf)) {
++        return;
++    }
++    ctx->original_callback(pi, ctx->original_cookie);
++}
++
+ __BIONIC_WEAK_FOR_NATIVE_BRIDGE
+ int __system_property_foreach(void (*propfn)(const prop_info* pi, void* cookie), void* cookie) {
+-  return system_properties.Foreach(propfn, cookie);
++    if (!propfn) return -1;
++    ForeachOverrideCtx ctx{propfn, cookie};
++    return system_properties.Foreach(foreach_callback_intercept, &ctx);
+ }
+ 
+ __BIONIC_WEAK_FOR_NATIVE_BRIDGE
+-- 
+2.43.0
+

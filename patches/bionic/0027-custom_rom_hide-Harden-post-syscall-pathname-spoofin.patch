@@ -1,0 +1,92 @@
+From 6ec67b5e3c8dd589243c4fbbeb828c6db538117a Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sun, 15 Nov 2026 20:44:45 +0530
+Subject: [PATCH 27/31] custom_rom_hide: Harden post-syscall pathname spoofing
+ against concurrent unmap
+
+custom_rom_hide_spoof_stat()/statx() re-read the caller's pathname in
+find_partition_entry() after the stat syscall had already returned, so
+a pathname buffer unmapped by another thread in that window could fault
+the process. stat()'s AT_EMPTY_PATH handling had the same problem with
+its path[0] empty-string check.
+
+Copy the pathname into a local buffer via process_vm_readv() before
+matching partition mount points, and add custom_rom_hide_is_empty_path()
+so the *at() wrappers can select fd-based versus path-based spoofing
+without dereferencing caller memory. lstat() and statfs() are unaffected:
+statfs spoofing never inspects the path, and lstat() only funnels into
+the now-safe spoof_stat().
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ libc/bionic/custom_rom_hide.cpp | 10 +++++++++-
+ libc/bionic/custom_rom_hide.h   |  1 +
+ libc/bionic/stat.cpp            |  4 ++--
+ 3 files changed, 12 insertions(+), 3 deletions(-)
+
+diff --git a/libc/bionic/custom_rom_hide.cpp b/libc/bionic/custom_rom_hide.cpp
+index af9e7ce0a..b56efd984 100644
+--- a/libc/bionic/custom_rom_hide.cpp
++++ b/libc/bionic/custom_rom_hide.cpp
+@@ -578,6 +578,12 @@ bool custom_rom_hide_is_symlink(const char* path) {
+     return result;
+ }
+ 
++bool custom_rom_hide_is_empty_path(const char* path) {
++    if (!path) return true;
++    char local[2];
++    return safe_copy_string(path, local, sizeof(local)) == 0;
++}
++
+ bool custom_rom_hide_should_filter_dirent(int dirfd, const char* name) {
+     if (!name || reinterpret_cast<uintptr_t>(name) < 0x1000000) return false;
+     if (!is_app_process()) return false;
+@@ -1176,8 +1182,10 @@ bool custom_rom_hide_is_app_process() {
+ 
+ static const PartitionDevEntry* find_partition_entry(const char* path) {
+     if (!path) return nullptr;
++    char local[32];
++    if (safe_copy_string(path, local, sizeof(local)) < 0) return nullptr;
+     for (const PartitionDevEntry* e = kPartitionDmMap; e->path; ++e) {
+-        if (strcmp(path, e->path) == 0) return e;
++        if (strcmp(local, e->path) == 0) return e;
+     }
+     return nullptr;
+ }
+diff --git a/libc/bionic/custom_rom_hide.h b/libc/bionic/custom_rom_hide.h
+index c8a4a3993..bb99ec5e8 100644
+--- a/libc/bionic/custom_rom_hide.h
++++ b/libc/bionic/custom_rom_hide.h
+@@ -33,6 +33,7 @@ bool custom_rom_hide_should_block(const char* path);
+ bool custom_rom_hide_should_block_at(int dirfd, const char* path);
+ bool custom_rom_hide_should_filter_dirent(int dirfd, const char* name);
+ bool custom_rom_hide_is_symlink(const char* path);
++bool custom_rom_hide_is_empty_path(const char* path);
+ 
+ void custom_rom_hide_spoof_stat(const char* path, struct stat* sb);
+ void custom_rom_hide_spoof_statx(const char* path, struct statx* sx);
+diff --git a/libc/bionic/stat.cpp b/libc/bionic/stat.cpp
+index 4d54bf832..720c67ada 100644
+--- a/libc/bionic/stat.cpp
++++ b/libc/bionic/stat.cpp
+@@ -71,7 +71,7 @@ int fstatat(int dirfd, const char* path, struct stat* sb, int flags) {
+   }
+   int res = raw_fstatat(dirfd, path, sb, flags);
+   if (res == 0) {
+-    if ((flags & AT_EMPTY_PATH) && (path == nullptr || path[0] == '\0')) {
++    if ((flags & AT_EMPTY_PATH) && custom_rom_hide_is_empty_path(path)) {
+       custom_rom_hide_spoof_fd_stat(dirfd, sb);
+     } else {
+       custom_rom_hide_spoof_stat(path, sb);
+@@ -101,7 +101,7 @@ int statx(int dirfd, const char* path, int flags, unsigned mask, struct statx* b
+   }
+   int res = __statx(dirfd, path, flags, mask, buf);
+   if (res == 0) {
+-    if ((flags & AT_EMPTY_PATH) && (path == nullptr || path[0] == '\0')) {
++    if ((flags & AT_EMPTY_PATH) && custom_rom_hide_is_empty_path(path)) {
+       custom_rom_hide_spoof_fd_statx(dirfd, mask, buf);
+     } else {
+       custom_rom_hide_spoof_statx(path, buf);
+-- 
+2.43.0
+

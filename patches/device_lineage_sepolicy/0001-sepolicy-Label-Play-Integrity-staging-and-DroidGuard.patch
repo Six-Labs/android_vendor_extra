@@ -1,0 +1,181 @@
+From d2c18a7965ba671026a378aaca34d6904a825516 Mon Sep 17 00:00:00 2001
+From: Ashwin Devi Srinivasan <ashwin@ashds.dev>
+Date: Thu, 17 Dec 2026 22:56:57 +0400
+Subject: [PATCH] sepolicy: Label Play Integrity staging and DroidGuard
+ overrides [5/7]
+
+Needs the matching frameworks/base, Settings and system/core changes.
+
+Squash of:
+
+Author: Joey <joey@evolution-x.org>
+Date:   Tue Sep 29 07:51:04 2026 +0000
+
+    sepolicy: Label the Play Integrity staging props
+
+    The persist.sys.pif.* props that AxSpoofManager stages for bionic fell
+    under the persist.sys. prefix, which is system_prop and readable by
+    every domain. bionic hides them from app processes other than DroidGuard,
+    but that only covers reads that go through libc, so anything that maps
+    the property area directly could still see the staged identity.
+
+    Give them their own type. pif_prop is a system internal property,
+    written by system_server, which stages the values and reads them back
+    to skip rewrites, and read by gmscore_app, the domain DroidGuard runs
+    in. gmscore_app is a coredomain, so the system_internal_prop neverallow
+    for other domains is not affected. Every other domain, including
+    regular apps, loses read access to the props.
+
+    The prefix entry has no exact match, so it covers all the staging props
+    under persist.sys.pif. and takes precedence over the persist.sys.
+    prefix. Debug builds get read access for shell so the staged values can
+    be checked with getprop; user builds do not.
+
+Author: sidharthify <wednisegit@gmail.com>
+Date:   Mon Nov 2 20:17:06 2026 +0530
+
+    sepolicy: Label DroidGuard sysprop overrides
+
+    * SpoofManager now publishes the staged PIF values as
+      ro.appcompat_override.* and flags them with sys.pif.overrides, both
+      stay with system_server and gmscore_app like the staging props
+    * zygote reads them too when it reloads android.os.Build for DroidGuard
+
+    Change-Id: Ibd6d7deb5ee22d9ab8a6cd41ccbb009dd7c5865d
+    Signed-off-by: sidharthify <wednisegit@gmail.com>
+
+Author: Ashwin Devi Srinivasan <ashwin@ashds.dev>
+Date:   Sun Nov 8 06:27:42 2026 +0400
+
+    sepolicy: Restore the pihooks disable property
+
+    Settings and shell set persist.sys.pihooks.disable.gms_props, apps and
+    system_server read it.
+
+    Change-Id: I56dad3036ceee2e154633dc55da8469e5f5e3cf1
+    Signed-off-by: Ashwin Devi Srinivasan <ashwin@ashds.dev>
+
+Author: Pranav Vashi <neobuddy89@gmail.com>
+Date:   Mon Nov 16 11:49:00 2026 +0400
+
+    sepolicy: Address denial for setting vbmeta prop
+
+    Ref: https://github.com/crdroidandroid/android_frameworks_base/pull/1317
+    Change-Id: I2c786c084d1502308da337d1c551e5d5529f71bc
+    Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+
+Co-authored-by: sidharthify <wednisegit@gmail.com>
+Co-authored-by: Pranav Vashi <neobuddy89@gmail.com>
+Change-Id: I4e7c91a8b2d5f0361c6a9e7b9d2f54c8a1e0b6f3
+---
+ common/private/appdomain.te      | 2 ++
+ common/private/gmscore_app.te    | 2 ++
+ common/private/property.te       | 6 ++++++
+ common/private/property_contexts | 6 ++++++
+ common/private/shell.te          | 6 ++++++
+ common/private/system_app.te     | 3 +++
+ common/private/system_server.te  | 9 +++++++++
+ common/private/zygote.te         | 2 ++
+ 8 files changed, 36 insertions(+)
+ create mode 100644 common/private/appdomain.te
+ create mode 100644 common/private/gmscore_app.te
+ create mode 100644 common/private/zygote.te
+
+diff --git a/common/private/appdomain.te b/common/private/appdomain.te
+new file mode 100644
+index 0000000..8871c5b
+--- /dev/null
++++ b/common/private/appdomain.te
+@@ -0,0 +1,2 @@
++# Play Services and Play Store read the GMS fingerprint spoof switch
++get_prop(appdomain, pih_disable_prop)
+diff --git a/common/private/gmscore_app.te b/common/private/gmscore_app.te
+new file mode 100644
+index 0000000..ba79424
+--- /dev/null
++++ b/common/private/gmscore_app.te
+@@ -0,0 +1,2 @@
++# DroidGuard reads the staged Play Integrity props through bionic
++get_prop(gmscore_app, pif_prop)
+diff --git a/common/private/property.te b/common/private/property.te
+index 1829933..962ebc2 100644
+--- a/common/private/property.te
++++ b/common/private/property.te
+@@ -10,3 +10,9 @@ system_internal_prop(custom_version_prop)
+ 
+ # Recovery update
+ system_internal_prop(recovery_update_prop)
++
++# Play Integrity staging props, served to DroidGuard by bionic
++system_internal_prop(pif_prop)
++
++# persist.sys.pihooks.disable.gms_props
++system_public_prop(pih_disable_prop)
+diff --git a/common/private/property_contexts b/common/private/property_contexts
+index 5bb6dd7..7ccef1c 100644
+--- a/common/private/property_contexts
++++ b/common/private/property_contexts
+@@ -31,6 +31,12 @@ persist.vendor.nfc.config_file_name     u:object_r:vendor_persist_nfc_prop:s0 ex
+ persist.vendor.nfc.fw_file_name         u:object_r:vendor_persist_nfc_prop:s0 exact string
+ persist.vendor.nfc.nxp.lx_debug_mask    u:object_r:vendor_persist_nfc_prop:s0 exact string
+ 
++# Play Integrity staging props and the DroidGuard overrides built from them
++persist.sys.pif.                       u:object_r:pif_prop:s0
++ro.appcompat_override.                 u:object_r:pif_prop:s0
++sys.pif.overrides                      u:object_r:pif_prop:s0 exact
++persist.sys.pihooks.disable.           u:object_r:pih_disable_prop:s0
++
+ # Recovery battery
+ ro.recovery.batteryless                u:object_r:recovery_config_prop:s0 exact bool
+ 
+diff --git a/common/private/shell.te b/common/private/shell.te
+index 680ff78..5d442e0 100644
+--- a/common/private/shell.te
++++ b/common/private/shell.te
+@@ -1 +1,7 @@
+ get_prop(shell, custom_version_prop)
++
++# Let debug builds inspect the staged Play Integrity props
++userdebug_or_eng(`get_prop(shell, pif_prop)')
++
++# Let shell turn the GMS fingerprint spoof off
++set_prop(shell, pih_disable_prop)
+diff --git a/common/private/system_app.te b/common/private/system_app.te
+index f62d6f3..101f286 100644
+--- a/common/private/system_app.te
++++ b/common/private/system_app.te
+@@ -13,3 +13,6 @@ hal_client_domain(system_app, hal_lineage_touch)
+ 
+ # Allow SetupWizard to set recovery update prop
+ set_prop(system_app, recovery_update_prop)
++
++# Settings writes the GMS fingerprint spoof switch
++set_prop(system_app, pih_disable_prop)
+diff --git a/common/private/system_server.te b/common/private/system_server.te
+index 9d38903..feda609 100644
+--- a/common/private/system_server.te
++++ b/common/private/system_server.te
+@@ -14,3 +14,12 @@ get_prop(system_server, camera2_extensions_prop)
+ 
+ # Let system server toggle xtra-daemon
+ set_prop(system_server, xtra_control_prop)
++
++# Stage the Play Integrity props that bionic serves to DroidGuard
++set_prop(system_server, pif_prop)
++
++# Read the switch that turns the GMS fingerprint spoof off
++get_prop(system_server, pih_disable_prop)
++
++# Let system server set vbmeta prop
++set_prop(system_server, bootloader_prop)
+diff --git a/common/private/zygote.te b/common/private/zygote.te
+new file mode 100644
+index 0000000..4675104
+--- /dev/null
++++ b/common/private/zygote.te
+@@ -0,0 +1,2 @@
++# Zygote reloads android.os.Build for DroidGuard with the sysprop overrides on
++get_prop(zygote, pif_prop)
+-- 
+2.43.0
+

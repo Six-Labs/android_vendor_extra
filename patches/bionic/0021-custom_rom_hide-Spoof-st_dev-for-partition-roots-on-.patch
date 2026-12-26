@@ -1,0 +1,81 @@
+From 274adb1e8fe0cb552a5906e16e0f806c7d5f400f Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Mon, 19 Oct 2026 23:18:56 +0530
+Subject: [PATCH 21/31] custom_rom_hide: Spoof st_dev for partition roots on
+ fstat/statx
+
+The by-path stat()/statx() rewrite a partition root's st_dev to its
+dm-verity device, but the by-fd spoofers bailed out on any non-memfd
+fd. So fstat(open("/system")) and statx(fd, AT_EMPTY_PATH) leaked the
+real (loop/overlay) device, letting apps diff by-fd against by-path to
+detect the remount.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ libc/bionic/custom_rom_hide.cpp | 37 ++++++++++++++++++++++-----------
+ 1 file changed, 25 insertions(+), 12 deletions(-)
+
+diff --git a/libc/bionic/custom_rom_hide.cpp b/libc/bionic/custom_rom_hide.cpp
+index 2da836e54..8eab3a36e 100644
+--- a/libc/bionic/custom_rom_hide.cpp
++++ b/libc/bionic/custom_rom_hide.cpp
+@@ -953,15 +953,21 @@ void custom_rom_hide_spoof_statfs(const char* path, struct statfs* sf) {
+ 
+ void custom_rom_hide_spoof_fd_stat(int fd, struct stat* sb) {
+     if (fd < 0 || !sb) return;
+-    if (!is_tracked_fd(fd)) return;
+     if (!is_app_process()) return;
+ 
+     int saved_errno = errno;
+-    char real_path[512];
+-    if (resolve_encoded_memfd_path(fd, real_path, sizeof(real_path))) {
+-        struct stat real_sb;
+-        if (raw_fstatat(AT_FDCWD, real_path, &real_sb, 0) == 0) {
+-            *sb = real_sb;
++    if (is_tracked_fd(fd)) {
++        char real_path[512];
++        if (resolve_encoded_memfd_path(fd, real_path, sizeof(real_path))) {
++            struct stat real_sb;
++            if (raw_fstatat(AT_FDCWD, real_path, &real_sb, 0) == 0) {
++                *sb = real_sb;
++            }
++        }
++    } else if (S_ISDIR(sb->st_mode) && major(sb->st_dev) != DM_MAJOR) {
++        char fd_path[512];
++        if (resolve_fd_path(fd, fd_path, sizeof(fd_path))) {
++            custom_rom_hide_spoof_stat(fd_path, sb);
+         }
+     }
+     errno = saved_errno;
+@@ -969,15 +975,22 @@ void custom_rom_hide_spoof_fd_stat(int fd, struct stat* sb) {
+ 
+ void custom_rom_hide_spoof_fd_statx(int fd, unsigned mask, struct statx* sx) {
+     if (fd < 0 || !sx) return;
+-    if (!is_tracked_fd(fd)) return;
+     if (!is_app_process()) return;
+ 
+     int saved_errno = errno;
+-    char real_path[512];
+-    if (resolve_encoded_memfd_path(fd, real_path, sizeof(real_path))) {
+-        struct statx real_sx;
+-        if (raw_statx(AT_FDCWD, real_path, 0, mask, &real_sx) == 0) {
+-            *sx = real_sx;
++    if (is_tracked_fd(fd)) {
++        char real_path[512];
++        if (resolve_encoded_memfd_path(fd, real_path, sizeof(real_path))) {
++            struct statx real_sx;
++            if (raw_statx(AT_FDCWD, real_path, 0, mask, &real_sx) == 0) {
++                *sx = real_sx;
++            }
++        }
++    } else if ((sx->stx_mode == 0 || S_ISDIR(sx->stx_mode)) &&
++               sx->stx_dev_major != DM_MAJOR) {
++        char fd_path[512];
++        if (resolve_fd_path(fd, fd_path, sizeof(fd_path))) {
++            custom_rom_hide_spoof_statx(fd_path, sx);
+         }
+     }
+     errno = saved_errno;
+-- 
+2.43.0
+

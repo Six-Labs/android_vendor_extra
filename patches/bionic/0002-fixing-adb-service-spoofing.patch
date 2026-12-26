@@ -1,0 +1,38 @@
+From 0b89078239af9350ff3a471c090ded9e94f425b4 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Mon, 6 Apr 2026 07:23:56 +0800
+Subject: [PATCH 02/31] fixing adb service spoofing
+
+root detectors checks if the adb service props were empty or uninitialized instead of actual status
+
+Change-Id: I7757308fa2d9b52eb02f3728a3326d332511e3af
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ libc/bionic/custom_rom_hide.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/libc/bionic/custom_rom_hide.cpp b/libc/bionic/custom_rom_hide.cpp
+index 2bd0a4b97..ac2243c61 100644
+--- a/libc/bionic/custom_rom_hide.cpp
++++ b/libc/bionic/custom_rom_hide.cpp
+@@ -427,6 +427,8 @@ static const char* const kSpoofedEmptyProps[] = {
+     "ro.modversion",
+     "init.svc_debug_pid.adb_root",
+     "init.svc_debug_pid.adbd",
++    "init.svc.adb_root",
++    "init.svc.adbd",
+     nullptr
+ };
+ 
+@@ -442,8 +444,6 @@ static const PropOverride kSpoofedValueProps[] = {
+     {"ro.adb.secure", "1"},
+     {"persist.sys.usb.config", "mtp"},
+     {"service.adb.root", "0"},
+-    {"init.svc.adb_root", "stopped"},
+-    {"init.svc.adbd", "stopped"},
+     {"sys.usb.config", "mtp"},
+     {nullptr, nullptr}
+ };
+-- 
+2.43.0
+

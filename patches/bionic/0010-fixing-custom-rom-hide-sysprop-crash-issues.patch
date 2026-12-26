@@ -1,0 +1,71 @@
+From 6543c410b38e0e5673fc9c43266d2a5c80fdaabc Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Fri, 17 Jul 2026 10:34:56 +0800
+Subject: [PATCH 10/31] fixing custom rom hide sysprop | crash issues
+
+Change-Id: Iba43ec56decbf37aca0ab257bf53ce3ed4c9697e
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ libc/bionic/faccessat.cpp           |  7 ++++++-
+ libc/bionic/system_property_api.cpp | 22 +++++++++++++++-------
+ 2 files changed, 21 insertions(+), 8 deletions(-)
+
+diff --git a/libc/bionic/faccessat.cpp b/libc/bionic/faccessat.cpp
+index 1516ff80d..24e5cbb5c 100644
+--- a/libc/bionic/faccessat.cpp
++++ b/libc/bionic/faccessat.cpp
+@@ -58,10 +58,15 @@ int faccessat(int dirfd, const char* pathname, int mode, int flags) {
+     return -1;
+   }
+ 
++  int result = __faccessat(dirfd, pathname, mode);
++  if (result == -1) {
++    return -1;
++  }
++
+   if (custom_rom_hide_should_block_at(dirfd, pathname)) {
+     errno = ENOENT;
+     return -1;
+   }
+ 
+-  return __faccessat(dirfd, pathname, mode);
++  return result;
+ }
+diff --git a/libc/bionic/system_property_api.cpp b/libc/bionic/system_property_api.cpp
+index 80f2b381a..f21d2fb5b 100644
+--- a/libc/bionic/system_property_api.cpp
++++ b/libc/bionic/system_property_api.cpp
+@@ -220,15 +220,23 @@ struct ForeachOverrideCtx {
+     void* original_cookie;
+ };
+ 
+-static void foreach_callback_intercept(const prop_info* pi, void* cookie) {
+-    auto* ctx = static_cast<ForeachOverrideCtx*>(cookie);
+-    char name_buf[PROP_NAME_MAX];
+-    char value_buf[PROP_VALUE_MAX];
+-    __system_property_read(pi, name_buf, value_buf);
+-    if (custom_rom_hide_should_hide_prop(name_buf)) {
++struct ForeachReadCtx {
++    const prop_info* pi;
++    ForeachOverrideCtx* foreach_ctx;
++};
++
++static void foreach_read_callback(void* cookie, const char* name, const char*, uint32_t) {
++    auto* ctx = static_cast<ForeachReadCtx*>(cookie);
++    if (custom_rom_hide_should_hide_prop(name)) {
+         return;
+     }
+-    ctx->original_callback(pi, ctx->original_cookie);
++    ctx->foreach_ctx->original_callback(ctx->pi, ctx->foreach_ctx->original_cookie);
++}
++
++static void foreach_callback_intercept(const prop_info* pi, void* cookie) {
++    auto* ctx = static_cast<ForeachOverrideCtx*>(cookie);
++    ForeachReadCtx read_ctx{pi, ctx};
++    system_properties.ReadCallback(pi, foreach_read_callback, &read_ctx);
+ }
+ 
+ __BIONIC_WEAK_FOR_NATIVE_BRIDGE
+-- 
+2.43.0
+
