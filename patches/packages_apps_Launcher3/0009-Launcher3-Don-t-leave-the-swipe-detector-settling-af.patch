@@ -1,0 +1,66 @@
+From 15ccf9ca98ffac0f5c058fe06eb2c22b049b01ca Mon Sep 17 00:00:00 2001
+From: Pranav Vashi <neobuddy89@gmail.com>
+Date: Sat, 12 Dec 2026 19:14:45 +0530
+Subject: [PATCH] Launcher3: Don't leave the swipe detector settling after
+ pause to overview
+
+Pausing a nav bar swipe cancels the state animation and moves to
+Overview separately, but kept the dead controller around and only
+cleared the detector if Overview was reached. When that transition
+got replaced, the detector stayed settling and kept intercepting every
+later home screen touch, while the next drag resumed the dead
+controller.
+
+Drop the cancelled controller, always clear state once a paused swipe
+ends, and finish the detector when a drag ends without an animation.
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ .../NoButtonNavbarToOverviewTouchController.java           | 7 +++++--
+ .../touch/AbstractStateChangeTouchController.java          | 4 +++-
+ 2 files changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/NoButtonNavbarToOverviewTouchController.java b/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/NoButtonNavbarToOverviewTouchController.java
+index c5ef7f6..64d0c6b 100644
+--- a/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/NoButtonNavbarToOverviewTouchController.java
++++ b/quickstep/src/com/android/launcher3/uioverrides/touchcontrollers/NoButtonNavbarToOverviewTouchController.java
+@@ -205,9 +205,10 @@ public class NoButtonNavbarToOverviewTouchController extends PortraitStatesTouch
+         mMotionPauseDetector.clear();
+         mIsTrackpadSwipe = false;
+         mNormalToHintOverviewScrimAnimator = null;
+-        if (mLauncher.isInState(OVERVIEW)) {
++        if (mStartedOverview || mLauncher.isInState(OVERVIEW)) {
+             // Normally we would cleanup the state based on mCurrentAnimation, but since we stop
+-            // using that when we pause to go to Overview, we need to clean up ourselves.
++            // using that when we pause to go to Overview, we need to clean up ourselves. Do it
++            // even if the Overview transition got replaced, or the detector stays settling.
+             clearState();
+         }
+     }
+@@ -245,6 +246,8 @@ public class NoButtonNavbarToOverviewTouchController extends PortraitStatesTouch
+ 
+         mCurrentAnimation.getTarget().removeListener(mClearStateOnCancelListener);
+         mCurrentAnimation.dispatchOnCancel();
++        // The controller is dead now; a later touch must not resume it.
++        mCurrentAnimation = null;
+         mStartedOverview = true;
+         VibratorWrapper.INSTANCE.get(mLauncher).vibrate(OVERVIEW_HAPTIC);
+     }
+diff --git a/src/com/android/launcher3/touch/AbstractStateChangeTouchController.java b/src/com/android/launcher3/touch/AbstractStateChangeTouchController.java
+index ccae313..555fec6 100644
+--- a/src/com/android/launcher3/touch/AbstractStateChangeTouchController.java
++++ b/src/com/android/launcher3/touch/AbstractStateChangeTouchController.java
+@@ -290,7 +290,9 @@ public abstract class AbstractStateChangeTouchController
+     public void onDragEnd(float velocity) {
+         if (mCurrentAnimation == null) {
+             // Unlikely, but we may have been canceled just before onDragEnd(). We assume whoever
+-            // canceled us will handle a new state transition to clean up.
++            // canceled us will handle a new state transition to clean up. Nothing will settle the
++            // detector though, so finish it here or it keeps intercepting touches.
++            mDetector.finishedScrolling();
+             return;
+         }
+ 
+-- 
+2.34.1
+

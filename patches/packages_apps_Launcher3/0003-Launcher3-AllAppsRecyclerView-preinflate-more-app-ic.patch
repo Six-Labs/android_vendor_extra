@@ -1,0 +1,28 @@
+From cfdb853412db06c5bbc0ca5deaa85401def13bbc Mon Sep 17 00:00:00 2001
+From: John Galt <johngaltfirstrun@gmail.com>
+Date: Wed, 25 Feb 2026 14:30:34 -0500
+Subject: [PATCH] Launcher3: AllAppsRecyclerView: preinflate more app icons
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ .../android/launcher3/recyclerview/AllAppsRecyclerViewPool.kt | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/com/android/launcher3/recyclerview/AllAppsRecyclerViewPool.kt b/src/com/android/launcher3/recyclerview/AllAppsRecyclerViewPool.kt
+index e6f17de..29a374e 100644
+--- a/src/com/android/launcher3/recyclerview/AllAppsRecyclerViewPool.kt
++++ b/src/com/android/launcher3/recyclerview/AllAppsRecyclerViewPool.kt
+@@ -193,8 +193,8 @@ constructor(
+         private const val NULL_LAYOUT_MANAGER_ERROR_STRING =
+             "activeRv's layoutManager should not be null"
+ 
+-        private const val PREINFLATE_ICONS_ROW_COUNT = 4
+-        private const val EXTRA_ICONS_COUNT = 2
++        private const val PREINFLATE_ICONS_ROW_COUNT = 8
++        private const val EXTRA_ICONS_COUNT = 4
+ 
+         const val PRELOAD_ALL_APPS_DAGGER_KEY = "PRELOAD_ALL_APPS"
+     }
+-- 
+2.34.1
+

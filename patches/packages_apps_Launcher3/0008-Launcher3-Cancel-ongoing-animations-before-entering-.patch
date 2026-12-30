@@ -1,0 +1,43 @@
+From 92a8795b926045e289cd548fc4a8dac57eac97a7 Mon Sep 17 00:00:00 2001
+From: Adithya R <gh0strider.2k18.reborn@gmail.com>
+Date: Tue, 12 Aug 2025 23:24:07 +0530
+Subject: [PATCH] Launcher3: Cancel ongoing animations before entering all apps
+
+Otherwise the workspace reveal animation of a closing app keeps
+running and breaks the background blur when the app drawer is
+opened at the same time.
+
+[neobuddy89: Only cancel when entering all apps from home]
+
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ src/com/android/launcher3/Launcher.java | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/com/android/launcher3/Launcher.java b/src/com/android/launcher3/Launcher.java
+index 9d3341a..cd016ad 100644
+--- a/src/com/android/launcher3/Launcher.java
++++ b/src/com/android/launcher3/Launcher.java
+@@ -154,6 +154,7 @@ import androidx.annotation.VisibleForTesting;
+ import androidx.core.os.BuildCompat;
+ import androidx.window.embedding.RuleController;
+ 
++import com.android.app.animation.Animations;
+ import com.android.launcher3.DropTarget.DragObject;
+ import com.android.launcher3.accessibility.LauncherAccessibilityDelegate;
+ import com.android.launcher3.allapps.ActivityAllAppsContainerView;
+@@ -1053,6 +1054,11 @@ public class Launcher extends StatefulActivity<LauncherState>
+                         .log(getAllAppsEntryEvent().get());
+             }
+         }
++        if (ALL_APPS.equals(state) && mPrevLauncherState == NORMAL) {
++            // Don't let the workspace reveal animation fight the all apps transition.
++            Animations.cancelOngoingAnimation(getWorkspace());
++            Animations.cancelOngoingAnimation(getHotseat());
++        }
+         updateDisallowBack();
+     }
+ 
+-- 
+2.34.1
+

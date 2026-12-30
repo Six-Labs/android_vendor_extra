@@ -1,0 +1,32 @@
+From 4e7399f3a09a43f7323f4e4147aed01500847417 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Wed, 4 Mar 2026 11:58:24 +0800
+Subject: [PATCH] Launcher3: Fixing div by zero animation crash
+
+Change-Id: I5935d43a1424c95b6a1e3d2d4307b19b6cff64ef
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ src/com/android/launcher3/dragndrop/DragLayer.java | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/com/android/launcher3/dragndrop/DragLayer.java b/src/com/android/launcher3/dragndrop/DragLayer.java
+index d2bb1c8..583d524 100644
+--- a/src/com/android/launcher3/dragndrop/DragLayer.java
++++ b/src/com/android/launcher3/dragndrop/DragLayer.java
+@@ -289,8 +289,11 @@ public class DragLayer extends BaseDragLayer<Launcher> implements LauncherOverla
+ 
+             // In most cases this additional scale factor should be a no-op (1). It mainly accounts
+             // for alternate grids where the source and destination icon sizes are different
+-            toScale *= ((1f * destRect.width())
+-                    / (dragView.getMeasuredWidth() - dragView.getBlurSizeOutline()));
++            float scaleFactor = (1f * destRect.width())
++                    / (dragView.getMeasuredWidth() - dragView.getBlurSizeOutline());
++            if (!Float.isNaN(scaleFactor) && !Float.isInfinite(scaleFactor)) {
++                toScale *= scaleFactor;
++            }
+ 
+             // This accounts for the offset of the DragView created by scaling it about its
+             // center as it animates into place.
+-- 
+2.34.1
+

@@ -1,0 +1,33 @@
+From e41ad7bb5ef2be0aa21912f633ce84c1bf284f45 Mon Sep 17 00:00:00 2001
+From: Shen Lin <shhenlin@gmail.com>
+Date: Mon, 13 Mar 2023 17:46:42 +0800
+Subject: [PATCH] Launcher3: Fix crash in SurfaceTransactionApplier
+
+Calling getViewRootImpl on a targetView is nullable, so we'd add a null
+check here before getting its SurfaceControl.
+
+Bug: 273143527
+Test: manual
+Change-Id: I245bc553ca32cf5b86978f826cfb2ca92def84d7
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ .../com/android/quickstep/util/SurfaceTransactionApplier.java  | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/quickstep/src/com/android/quickstep/util/SurfaceTransactionApplier.java b/quickstep/src/com/android/quickstep/util/SurfaceTransactionApplier.java
+index ec197ce..de68be3 100644
+--- a/quickstep/src/com/android/quickstep/util/SurfaceTransactionApplier.java
++++ b/quickstep/src/com/android/quickstep/util/SurfaceTransactionApplier.java
+@@ -73,7 +73,8 @@ public class SurfaceTransactionApplier extends SurfaceReleaseCheck {
+ 
+     private void initialize(View view) {
+         mTargetViewRootImpl = view.getViewRootImpl();
+-        mBarrierSurfaceControl = mTargetViewRootImpl.getSurfaceControl();
++        mBarrierSurfaceControl =
++                mTargetViewRootImpl != null ? mTargetViewRootImpl.getSurfaceControl() : null;
+         mInitialized = true;
+     }
+ 
+-- 
+2.34.1
+

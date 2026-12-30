@@ -1,0 +1,383 @@
+From 6dec1113805011fddf45ac87658755e6c39aff70 Mon Sep 17 00:00:00 2001
+From: Abhay Singh Gill <abhaygill017@gmail.com>
+Date: Tue, 24 Dec 2024 11:08:26 +0530
+Subject: [PATCH] Launcher3: Update grid sizes from Pixel launcher
+
+* This is a minimal import from Pixel launcher
+* Adapt 5+ column grids to be scalable as well
+* Remove 6 column grids for phones as well those are only meant for tablets.
+
+[fourninesix: Only take the phone grids, keep the other ones of
+ LineageOS]
+
+Change-Id: Ifd95baa0f0c5f81e31a025e0d09454ede4cb2a00
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ res/values/styles.xml       |  31 +++++
+ res/xml/device_profiles.xml | 236 ++++++++++++++----------------------
+ 2 files changed, 119 insertions(+), 148 deletions(-)
+
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index aaea321..a21c7f0 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -499,6 +499,37 @@
+         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+     </style>
+ 
++    <style name="Folder2x2Style" parent="@style/FolderStyleDefault">
++        <item name="folderCellHeight">199dp</item>
++        <item name="folderCellWidth">176dp</item>
++    </style>
++
++    <style name="Folder3x3Style" parent="@style/FolderStyleDefault">
++        <item name="folderCellHeight">128dp</item>
++        <item name="folderCellWidth">112dp</item>
++        <item name="folderFooterHeight">64dp</item>
++    </style>
++
++    <style name="Folder4x5Style" parent="@style/FolderStyleDefault">
++        <item name="folderCellHeight">94dp</item>
++        <item name="folderCellWidth">80dp</item>
++    </style>
++
++    <style name="Folder5x5Style" parent="@style/FolderStyleDefault">
++        <item name="folderCellHeight">79dp</item>
++        <item name="folderCellWidth">61dp</item>
++    </style>
++
++    <style name="Folder5x6Style" parent="@style/FolderStyleDefault">
++        <item name="folderCellHeight">79dp</item>
++        <item name="folderCellWidth">61dp</item>
++    </style>
++
++    <style name="Folder5x7Style" parent="@style/FolderStyleDefault">
++        <item name="folderCellHeight">79dp</item>
++        <item name="folderCellWidth">61dp</item>
++    </style>
++
+     <style name="FolderStyleDefault">
+         <item name="folderTopPadding">24dp</item>
+         <item name="folderCellHeight">94dp</item>
+diff --git a/res/xml/device_profiles.xml b/res/xml/device_profiles.xml
+index e0082ae..57ea15f 100644
+--- a/res/xml/device_profiles.xml
++++ b/res/xml/device_profiles.xml
+@@ -26,32 +26,27 @@
+         launcher:numFolderColumns="2"
+         launcher:numHotseatIcons="2"
+         launcher:dbFile="launcher_2_by_2.db"
++        launcher:isScalable="true"
++        launcher:folderStyle="@style/Folder2x2Style"
+         launcher:defaultLayoutId="@xml/default_workspace_2x2"
+         launcher:deviceCategory="phone" >
+ 
+         <display-option
+-            launcher:name="Super Short Stubby"
+-            launcher:minWidthDps="200"
+-            launcher:minHeightDps="200"
+-            launcher:iconImageSize="120"
+-            launcher:iconTextSize="17.0"
+-            launcher:allAppsIconSize="60.0"
+-            launcher:allAppsIconTextSize="14.0"
+-            launcher:allAppsBorderSpace="16"
+-            launcher:allAppsCellHeight="104"
+-            launcher:canBeDefault="true" />
+-
+-        <display-option
+-            launcher:name="Shorter Stubby"
+-            launcher:minWidthDps="200"
+-            launcher:minHeightDps="300"
+-            launcher:iconImageSize="120"
+-            launcher:iconTextSize="17.0"
+-            launcher:allAppsIconSize="60"
+-            launcher:allAppsIconTextSize="14.0"
+             launcher:allAppsBorderSpace="16"
+             launcher:allAppsCellHeight="104"
+-            launcher:canBeDefault="true" />
++            launcher:allAppsIconSize="66"
++            launcher:allAppsIconTextSize="14"
++            launcher:borderSpace="16"
++            launcher:horizontalMargin="22"
++            launcher:hotseatQsbSpace="36"
++            launcher:iconImageSize="157"
++            launcher:iconSizeLandscape="113"
++            launcher:iconTextSize="24"
++            launcher:minCellHeight="221"
++            launcher:minCellWidth="176"
++            launcher:minHeightDps="838"
++            launcher:minWidthDps="367"
++            launcher:name="Pixel 2021"/>
+ 
+     </grid-option>
+ 
+@@ -64,32 +59,26 @@
+         launcher:numFolderColumns="3"
+         launcher:numHotseatIcons="3"
+         launcher:dbFile="launcher_3_by_3.db"
++        launcher:isScalable="true"
++        launcher:folderStyle="@style/Folder3x3Style"
+         launcher:defaultLayoutId="@xml/default_workspace_3x3"
+         launcher:deviceCategory="phone" >
+ 
+         <display-option
+-            launcher:name="Super Short Stubby"
+-            launcher:minWidthDps="255"
+-            launcher:minHeightDps="300"
+-            launcher:iconImageSize="85"
+-            launcher:iconTextSize="15.0"
+-            launcher:allAppsIconSize="60"
+-            launcher:allAppsIconTextSize="14.0"
+             launcher:allAppsBorderSpace="16"
+             launcher:allAppsCellHeight="104"
+-            launcher:canBeDefault="true" />
+-
+-        <display-option
+-            launcher:name="Shorter Stubby"
+-            launcher:minWidthDps="255"
+-            launcher:minHeightDps="400"
+-            launcher:iconImageSize="85"
+-            launcher:iconTextSize="15.0"
+-            launcher:allAppsIconSize="60"
+-            launcher:allAppsIconTextSize="14.0"
+-            launcher:allAppsBorderSpace="16"
+-            launcher:allAppsCellHeight="104"
+-            launcher:canBeDefault="true" />
++            launcher:allAppsIconSize="66"
++            launcher:allAppsIconTextSize="14"
++            launcher:borderSpace="16"
++            launcher:horizontalMargin="22"
++            launcher:hotseatQsbSpace="36"
++            launcher:iconImageSize="89"
++            launcher:iconTextSize="16"
++            launcher:minCellHeight="165"
++            launcher:minCellWidth="112"
++            launcher:minHeightDps="838"
++            launcher:minWidthDps="367"
++            launcher:name="Pixel 2021"/>
+ 
+     </grid-option>
+ 
+@@ -126,71 +115,30 @@
+         launcher:numFolderRows="3"
+         launcher:numFolderColumns="3"
+         launcher:numHotseatIcons="4"
++        launcher:numAllAppsColumns="4"
++        launcher:numExtendedAllAppsColumns="6"
+         launcher:numExtendedHotseatIcons="6"
+         launcher:dbFile="launcher_4_by_5.db"
++        launcher:isScalable="true"
++        launcher:folderStyle="@style/Folder4x5Style"
+         launcher:inlineNavButtonsEndSpacing="@dimen/taskbar_button_margin_split"
+         launcher:defaultLayoutId="@xml/default_workspace_4x5"
+         launcher:deviceCategory="phone|multi_display" >
+ 
+         <display-option
+-            launcher:name="Short Stubby"
+-            launcher:minWidthDps="275"
+-            launcher:minHeightDps="420"
+-            launcher:iconImageSize="65"
+-            launcher:iconTextSize="13.0"
+-            launcher:allAppsBorderSpace="16"
+-            launcher:allAppsCellHeight="104"
+-            launcher:startAlignTaskbar="true"
+-            launcher:startAlignTaskbarLandscape="true"
+-            launcher:canBeDefault="true" />
+-
+-        <display-option
+-            launcher:name="Stubby"
+-            launcher:minWidthDps="255"
+-            launcher:minHeightDps="450"
+-            launcher:iconImageSize="65"
+-            launcher:iconTextSize="13.0"
+-            launcher:allAppsBorderSpace="16"
+-            launcher:allAppsCellHeight="104"
+-            launcher:startAlignTaskbar="true"
+-            launcher:startAlignTaskbarLandscape="true"
+-            launcher:canBeDefault="true" />
+-
+-        <display-option
+-            launcher:name="Nexus S"
+-            launcher:minWidthDps="296"
+-            launcher:minHeightDps="491.33"
+-            launcher:iconImageSize="65"
+-            launcher:iconTextSize="13.0"
+             launcher:allAppsBorderSpace="16"
+             launcher:allAppsCellHeight="104"
+-            launcher:startAlignTaskbar="true"
+-            launcher:startAlignTaskbarLandscape="true"
+-            launcher:canBeDefault="true" />
+-
+-        <display-option
+-            launcher:name="Nexus 4"
+-            launcher:minWidthDps="359"
+-            launcher:minHeightDps="567"
+-            launcher:iconImageSize="65"
+-            launcher:iconTextSize="13.0"
+-            launcher:allAppsBorderSpace="16"
+-            launcher:allAppsCellHeight="104"
+-            launcher:startAlignTaskbar="true"
+-            launcher:startAlignTaskbarLandscape="true"
+-            launcher:canBeDefault="true" />
+-
+-        <display-option
+-            launcher:name="Nexus 5"
+-            launcher:minWidthDps="335"
+-            launcher:minHeightDps="567"
+-            launcher:iconImageSize="65"
+-            launcher:iconTextSize="13.0"
+-            launcher:allAppsBorderSpace="16"
+-            launcher:allAppsCellHeight="104"
+-            launcher:startAlignTaskbar="true"
+-            launcher:startAlignTaskbarLandscape="true"
+-            launcher:canBeDefault="true" />
++            launcher:borderSpace="16"
++            launcher:canBeDefault="true"
++            launcher:horizontalMargin="22"
++            launcher:iconImageSize="66"
++            launcher:iconSizeLandscape="54"
++            launcher:iconTextSize="14"
++            launcher:minCellHeight="104"
++            launcher:minCellWidth="80"
++            launcher:minHeightDps="838"
++            launcher:minWidthDps="367"
++            launcher:name="Pixel 2021"/>
+ 
+     </grid-option>
+ 
+@@ -203,45 +151,26 @@
+         launcher:numHotseatIcons="5"
+         launcher:numExtendedHotseatIcons="6"
+         launcher:dbFile="launcher.db"
++        launcher:isScalable="true"
++        launcher:folderStyle="@style/Folder5x5Style"
+         launcher:inlineNavButtonsEndSpacing="@dimen/taskbar_button_margin_split"
+         launcher:defaultLayoutId="@xml/default_workspace_5x5"
+         launcher:deviceCategory="phone|multi_display" >
+ 
+         <display-option
+-            launcher:name="Large Phone"
+-            launcher:minWidthDps="406"
+-            launcher:minHeightDps="694"
+-            launcher:iconImageSize="56"
+-            launcher:iconTextSize="12.0"
+-            launcher:allAppsBorderSpace="16"
+-            launcher:allAppsCellHeight="104"
+-            launcher:startAlignTaskbar="true"
+-            launcher:startAlignTaskbarLandscape="true"
+-            launcher:canBeDefault="true" />
+-
+-        <display-option
+-            launcher:name="Large Phone Split Display"
+-            launcher:minWidthDps="406"
+-            launcher:minHeightDps="694"
+-            launcher:iconImageSize="56"
+-            launcher:iconTextSize="12.0"
+-            launcher:allAppsBorderSpace="16"
+-            launcher:allAppsCellHeight="104"
+-            launcher:startAlignTaskbar="true"
+-            launcher:startAlignTaskbarLandscape="true"
+-            launcher:canBeDefault="true" />
+-
+-        <display-option
+-            launcher:name="Shorter Stubby"
+-            launcher:minWidthDps="255"
+-            launcher:minHeightDps="400"
+-            launcher:iconImageSize="48"
++            launcher:allAppsBorderSpace="16.0"
++            launcher:allAppsCellHeight="104.0"
++            launcher:borderSpace="16.0"
++            launcher:canBeDefault="true"
++            launcher:horizontalMargin="22.0"
++            launcher:iconImageSize="57.0"
++            launcher:iconSizeLandscape="59.0"
+             launcher:iconTextSize="12.0"
+-            launcher:allAppsBorderSpace="16"
+-            launcher:allAppsCellHeight="104"
+-            launcher:startAlignTaskbar="true"
+-            launcher:startAlignTaskbarLandscape="true"
+-            launcher:canBeDefault="true" />
++            launcher:minCellHeight="108.0"
++            launcher:minCellWidth="61.0"
++            launcher:minHeightDps="750.0"
++            launcher:minWidthDps="387.0"
++            launcher:name="Pixel 2020" />
+ 
+     </grid-option>
+ 
+@@ -253,21 +182,26 @@
+         launcher:numFolderColumns="4"
+         launcher:numHotseatIcons="5"
+         launcher:dbFile="launcher_5_by_6.db"
++        launcher:isScalable="true"
++        launcher:folderStyle="@style/Folder5x6Style"
++        launcher:inlineNavButtonsEndSpacing="@dimen/taskbar_button_margin_split"
+         launcher:defaultLayoutId="@xml/default_workspace_5x6"
+         launcher:deviceCategory="phone|multi_display" >
+ 
+         <display-option
+-            launcher:name="Large Phone"
+-            launcher:minWidthDps="406"
+-            launcher:minHeightDps="694"
+-            launcher:iconImageSize="56"
++            launcher:allAppsBorderSpace="16.0"
++            launcher:allAppsCellHeight="104.0"
++            launcher:borderSpace="16.0"
++            launcher:canBeDefault="true"
++            launcher:horizontalMargin="22.0"
++            launcher:iconImageSize="57.0"
++            launcher:iconSizeLandscape="59.0"
+             launcher:iconTextSize="12.0"
+-            launcher:allAppsBorderSpace="16"
+-            launcher:allAppsCellHeight="104"
+-            launcher:startAlignTaskbar="true"
+-            launcher:startAlignTaskbarLandscape="true"
+-            launcher:canBeDefault="true" />
+-
++            launcher:minCellHeight="90.0"
++            launcher:minCellWidth="61.0"
++            launcher:minHeightDps="750.0"
++            launcher:minWidthDps="387.0"
++            launcher:name="Pixel 2020" />
+     </grid-option>
+ 
+     <grid-option
+@@ -278,20 +212,26 @@
+         launcher:numFolderColumns="4"
+         launcher:numHotseatIcons="5"
+         launcher:dbFile="launcher_5_by_7.db"
++        launcher:isScalable="true"
++        launcher:folderStyle="@style/Folder5x7Style"
++        launcher:inlineNavButtonsEndSpacing="@dimen/taskbar_button_margin_split"
+         launcher:defaultLayoutId="@xml/default_workspace_5x7"
+         launcher:deviceCategory="phone|multi_display" >
+ 
+         <display-option
+-            launcher:name="Large Phone"
+-            launcher:minWidthDps="406"
+-            launcher:minHeightDps="694"
+-            launcher:iconImageSize="56"
++            launcher:allAppsBorderSpace="16.0"
++            launcher:allAppsCellHeight="104.0"
++            launcher:borderSpace="16.0"
++            launcher:canBeDefault="true"
++            launcher:horizontalMargin="22.0"
++            launcher:iconImageSize="57.0"
++            launcher:iconSizeLandscape="59.0"
+             launcher:iconTextSize="12.0"
+-            launcher:allAppsBorderSpace="16"
+-            launcher:allAppsCellHeight="104"
+-            launcher:startAlignTaskbar="true"
+-            launcher:startAlignTaskbarLandscape="true"
+-            launcher:canBeDefault="true" />
++            launcher:minCellHeight="77.14"
++            launcher:minCellWidth="61.0"
++            launcher:minHeightDps="750.0"
++            launcher:minWidthDps="387.0"
++            launcher:name="Pixel 2020" />
+ 
+     </grid-option>
+ 
+-- 
+2.34.1
+

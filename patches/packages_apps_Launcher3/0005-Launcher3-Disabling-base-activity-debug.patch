@@ -1,0 +1,27 @@
+From 10a98e9cee54e6bef14dac464cc12d40067ac37c Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Wed, 3 Jun 2026 16:09:05 +0800
+Subject: [PATCH] Launcher3: Disabling base activity debug
+
+Change-Id: Ib43d8d1bdc1be4378a750d5e01cf04f4e86c2a7f
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ src/com/android/launcher3/BaseActivity.java | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/com/android/launcher3/BaseActivity.java b/src/com/android/launcher3/BaseActivity.java
+index 6acaeca..327efcb 100644
+--- a/src/com/android/launcher3/BaseActivity.java
++++ b/src/com/android/launcher3/BaseActivity.java
+@@ -77,7 +77,7 @@ public abstract class BaseActivity extends Activity implements ActivityContext {
+ 
+     private static final String TAG = "BaseActivity";
+     // TODO(b/406230491): Trun DEBUG back to false once done with investigation.
+-    static final boolean DEBUG = true;
++    static final boolean DEBUG = false;
+ 
+     public static final int INVISIBLE_BY_STATE_HANDLER = 1 << 0;
+     public static final int INVISIBLE_BY_APP_TRANSITIONS = 1 << 1;
+-- 
+2.34.1
+

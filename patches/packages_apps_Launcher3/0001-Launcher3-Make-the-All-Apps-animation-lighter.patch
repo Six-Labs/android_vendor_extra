@@ -1,0 +1,231 @@
+From c9c3c6d855578e27a6b10091ba7d146ec513ba76 Mon Sep 17 00:00:00 2001
+From: fourninesix <klmajor2213@gmail.com>
+Date: Wed, 30 Dec 2026 08:35:10 +0700
+Subject: [PATCH] Launcher3: Make the All Apps animation lighter
+
+The workspace and the hotseat are blurred at full size, again on every
+frame while the drawer moves. This is too slow for small GPUs. Draw a
+copy at 1/8 of the size behind them, blur that one, and stop drawing the
+views once it covers them.
+
+The taskbar window also follows the drawer to move and tint the nav
+buttons. With gesture navigation on phones there are none, but the
+window of the handle is still redrawn on every frame, and the launcher
+waits for it. Skip that.
+
+On a Mali-G57 MC2 at 120Hz, opening and closing the drawer 5 times goes
+from about 200 late frames to 60.
+
+Change-Id: Iee5137f3a3c65146060ebae869058190741fbe9f
+---
+ .../statehandlers/DepthViewBlur.java          | 87 +++++++++++++++++++
+ .../statehandlers/LauncherDepthController.kt  | 18 ++--
+ .../taskbar/LauncherTaskbarUIController.java  |  6 +-
+ .../launcher3/dragndrop/DragLayer.java        | 11 +++
+ 4 files changed, 109 insertions(+), 13 deletions(-)
+ create mode 100644 quickstep/src/com/android/launcher3/statehandlers/DepthViewBlur.java
+
+diff --git a/quickstep/src/com/android/launcher3/statehandlers/DepthViewBlur.java b/quickstep/src/com/android/launcher3/statehandlers/DepthViewBlur.java
+new file mode 100644
+index 0000000..64856b7
+--- /dev/null
++++ b/quickstep/src/com/android/launcher3/statehandlers/DepthViewBlur.java
+@@ -0,0 +1,87 @@
++/*
++ * SPDX-FileCopyrightText: The LineageOS Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.launcher3.statehandlers;
++
++import android.graphics.Canvas;
++import android.graphics.RenderEffect;
++import android.graphics.RenderNode;
++import android.graphics.Shader;
++import android.view.View;
++
++import com.android.launcher3.dragndrop.DragLayer;
++
++import java.util.List;
++
++/**
++ * Blurs the views behind All Apps.
++ *
++ * Blurring full size views on every frame is too slow for small GPUs. Blur a scaled down copy of
++ * the views instead, which the drag layer draws behind them, and stop drawing the views.
++ */
++public class DepthViewBlur {
++
++    private static final int SCALE = 8;
++    // The copy is too soft for a thinner blur, so fade it in until this radius
++    private static final float FADE_RADIUS = 2 * SCALE;
++
++    private final RenderNode mCopy = new RenderNode("depthViewBlur");
++
++    /** Blurs children of the drag layer, or removes the blur if the radius is 0. */
++    public void apply(DragLayer dragLayer, List<View> views, int radius) {
++        if (radius <= 0 && !mCopy.hasDisplayList()) {
++            return;
++        }
++
++        // Detached views are drawn in software, which fails with hardware bitmaps
++        if (radius > 0 && !mCopy.hasDisplayList() && !canRecord(dragLayer, views)) {
++            return;
++        }
++
++        // One of them always stays opaque, or the content would get lighter in between
++        float fade = Math.min(1f, radius / FADE_RADIUS);
++        for (View view : views) {
++            view.setTransitionAlpha(Math.min(1f, 2f - 2f * fade));
++        }
++        if (radius <= 0) {
++            mCopy.discardDisplayList();
++            dragLayer.setBlurredContent(null);
++            return;
++        }
++
++        if (!mCopy.hasDisplayList()) {
++            recordCopy(dragLayer, views);
++        }
++        float scaledRadius = (float) radius / SCALE;
++        mCopy.setRenderEffect(RenderEffect.createBlurEffect(
++                scaledRadius, scaledRadius, Shader.TileMode.DECAL));
++        mCopy.setAlpha(Math.min(1f, 2f * fade));
++        dragLayer.setBlurredContent(mCopy);
++    }
++
++    private static boolean canRecord(DragLayer dragLayer, List<View> views) {
++        return dragLayer.isLaidOut() && views.stream().allMatch(View::isAttachedToWindow);
++    }
++
++    private void recordCopy(DragLayer dragLayer, List<View> views) {
++        int width = Math.ceilDiv(dragLayer.getWidth(), SCALE);
++        int height = Math.ceilDiv(dragLayer.getHeight(), SCALE);
++        mCopy.setPosition(0, 0, width, height);
++        mCopy.setPivotX(0f);
++        mCopy.setPivotY(0f);
++        mCopy.setScaleX(SCALE);
++        mCopy.setScaleY(SCALE);
++
++        Canvas canvas = mCopy.beginRecording(width, height);
++        canvas.scale(1f / SCALE, 1f / SCALE);
++        for (View view : views) {
++            int count = canvas.save();
++            canvas.translate(view.getLeft() - view.getScrollX(),
++                    view.getTop() - view.getScrollY());
++            view.draw(canvas);
++            canvas.restoreToCount(count);
++        }
++        mCopy.endRecording();
++    }
++}
+diff --git a/quickstep/src/com/android/launcher3/statehandlers/LauncherDepthController.kt b/quickstep/src/com/android/launcher3/statehandlers/LauncherDepthController.kt
+index 4c543a4..b44fbd3 100644
+--- a/quickstep/src/com/android/launcher3/statehandlers/LauncherDepthController.kt
++++ b/quickstep/src/com/android/launcher3/statehandlers/LauncherDepthController.kt
+@@ -16,8 +16,6 @@
+ 
+ package com.android.launcher3.statehandlers
+ 
+-import android.graphics.RenderEffect
+-import android.graphics.Shader
+ import android.util.Log
+ import androidx.annotation.VisibleForTesting
+ import com.android.launcher3.Flags
+@@ -31,6 +29,8 @@ class LauncherDepthController(
+     blurState: ListenableRef<Boolean>,
+ ) : DepthController<LauncherState, QuickstepLauncher>(launcher, blurState) {
+ 
++    private val viewBlur = DepthViewBlur()
++
+     override fun shouldBlur(): Boolean {
+         return super.shouldBlur() && !Flags.allAppsSurface()
+     }
+@@ -53,14 +53,6 @@ class LauncherDepthController(
+         val shouldBlurWorkspace =
+             stateManager.currentStableState.shouldBlurWorkspace(launcher, targetState)
+ 
+-        val blurEffect =
+-            if (shouldBlurWorkspace && mCurrentBlur > 0)
+-                RenderEffect.createBlurEffect(
+-                    mCurrentBlur.toFloat(),
+-                    mCurrentBlur.toFloat(),
+-                    Shader.TileMode.DECAL,
+-                ) // If blur is not desired, clear the blur effect from the depth targets.
+-            else null
+         Log.d(
+             TAG,
+             "shouldBlurWorkspace: $shouldBlurWorkspace" +
+@@ -69,7 +61,11 @@ class LauncherDepthController(
+                 " mCurrentBlur: $mCurrentBlur" +
+                 " mLauncher.getDepthBlurTargets(): ${launcher.depthBlurTargets}",
+         )
+-        launcher.depthBlurTargets.forEach { it.setRenderEffect(blurEffect) }
++        viewBlur.apply(
++            launcher.dragLayer,
++            launcher.depthBlurTargets,
++            if (shouldBlurWorkspace) mCurrentBlur else 0,
++        )
+         return shouldBlurWorkspace
+     }
+ }
+diff --git a/quickstep/src/com/android/launcher3/taskbar/LauncherTaskbarUIController.java b/quickstep/src/com/android/launcher3/taskbar/LauncherTaskbarUIController.java
+index fe762eb..55ac596 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/LauncherTaskbarUIController.java
++++ b/quickstep/src/com/android/launcher3/taskbar/LauncherTaskbarUIController.java
+@@ -530,9 +530,11 @@ public class LauncherTaskbarUIController extends TaskbarUIController {
+             return;
+         }
+         if (mControllers.uiController.isIconAlignedWithHotseat()) {
+-            if (!mTaskbarLauncherStateController.isAnimatingToLauncher()) {
++            if (!mTaskbarLauncherStateController.isAnimatingToLauncher()
++                    && !mControllers.taskbarActivityContext.isPhoneGestureNavMode()) {
+                 // Only animate the nav buttons while home and not animating home, otherwise let
+-                // the TaskbarViewController handle it.
++                // the TaskbarViewController handle it. There are none with gestures on phones,
++                // where this would only redraw the window of the handle on every frame.
+                 mControllers.navbarButtonsViewController
+                         .getTaskbarNavButtonTranslationYForInAppDisplay()
+                         .updateValue(getDeviceProfile().getTaskbarOffsetY()
+diff --git a/src/com/android/launcher3/dragndrop/DragLayer.java b/src/com/android/launcher3/dragndrop/DragLayer.java
+index d32bbe3..d2bb1c8 100644
+--- a/src/com/android/launcher3/dragndrop/DragLayer.java
++++ b/src/com/android/launcher3/dragndrop/DragLayer.java
+@@ -34,6 +34,7 @@ import android.content.Context;
+ import android.content.res.Resources;
+ import android.graphics.Canvas;
+ import android.graphics.Rect;
++import android.graphics.RenderNode;
+ import android.util.AttributeSet;
+ import android.view.KeyEvent;
+ import android.view.MotionEvent;
+@@ -94,6 +95,7 @@ public class DragLayer extends BaseDragLayer<Launcher> implements LauncherOverla
+     // Related to adjacent page hints
+     private final ViewGroupFocusHelper mFocusIndicatorHelper;
+     private Scrim mWorkspaceDragScrim;
++    @Nullable private RenderNode mBlurredContent;
+ 
+     /**
+      * Used to create a new DragLayer from XML.
+@@ -485,10 +487,19 @@ public class DragLayer extends BaseDragLayer<Launcher> implements LauncherOverla
+     protected void dispatchDraw(Canvas canvas) {
+         // Draw the background below children.
+         mWorkspaceDragScrim.draw(canvas);
++        if (mBlurredContent != null && canvas.isHardwareAccelerated()) {
++            canvas.drawRenderNode(mBlurredContent);
++        }
+         mFocusIndicatorHelper.draw(canvas);
+         super.dispatchDraw(canvas);
+     }
+ 
++    /** Sets a blurred copy of the content to draw below the children, or null for none. */
++    public void setBlurredContent(@Nullable RenderNode content) {
++        mBlurredContent = content;
++        invalidate();
++    }
++
+     public Scrim getWorkspaceDragScrim() {
+         return mWorkspaceDragScrim;
+     }
+-- 
+2.34.1
+

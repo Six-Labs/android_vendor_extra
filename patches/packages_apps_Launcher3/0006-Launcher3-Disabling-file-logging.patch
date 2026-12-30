@@ -1,0 +1,27 @@
+From 2d00c815e6602ec277530869128226384d441508 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Tue, 11 Nov 2025 19:48:34 +0800
+Subject: [PATCH] Launcher3: Disabling file logging
+
+Change-Id: If64e3eeb5ddd706236d028d4f497f0e835c073b0
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ src/com/android/launcher3/logging/FileLog.kt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/com/android/launcher3/logging/FileLog.kt b/src/com/android/launcher3/logging/FileLog.kt
+index 6a0a2e3..63fb1d9 100644
+--- a/src/com/android/launcher3/logging/FileLog.kt
++++ b/src/com/android/launcher3/logging/FileLog.kt
+@@ -43,7 +43,7 @@ import java.util.concurrent.TimeUnit
+  * but whose effect may not be visible immediately.
+  */
+ object FileLog {
+-    const val ENABLED: Boolean = true
++    const val ENABLED: Boolean = false
+     private const val FILE_NAME_PREFIX = "log-"
+     /** 8 mb */
+     private const val MAX_LOG_FILE_SIZE = (8 shl 20).toLong()
+-- 
+2.34.1
+

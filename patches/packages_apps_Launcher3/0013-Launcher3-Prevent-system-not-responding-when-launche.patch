@@ -1,0 +1,53 @@
+From 96566951e542de8130b2a094cc53fea230225878 Mon Sep 17 00:00:00 2001
+From: rmp22 <195054967+rmp22@users.noreply.github.com>
+Date: Thu, 20 Mar 2025 13:57:36 +0800
+Subject: [PATCH] Launcher3: Prevent system not responding when launcher fails
+ to set scaling
+
+03-20 13:42:37.403  3737  3737 E AndroidRuntime: Process: com.android.launcher3, PID: 3737
+03-20 13:42:37.403  3737  3737 E AndroidRuntime: java.lang.IllegalArgumentException: Cannot set 'scaleX' to Infinity, the value must be <= 3.4028235E38
+03-20 13:42:37.403  3737  3737 E AndroidRuntime: 	at android.view.View.sanitizeFloatPropertyValue(View.java:19960)
+03-20 13:42:37.403  3737  3737 E AndroidRuntime: 	at android.view.View.sanitizeFloatPropertyValue(View.java:19942)
+03-20 13:42:37.403  3737  3737 E AndroidRuntime: 	at android.view.View.setScaleX(View.java:19307)
+03-20 13:42:37.403  3737  3737 E AndroidRuntime: 	at com.android.launcher3.LauncherAnimUtils$2.setValue(LauncherAnimUtils.java:67)
+03-20 13:42:37.403  3737  3737 E AndroidRuntime: 	at com.android.launcher3.LauncherAnimUtils$2.setValue(LauncherAnimUtils.java:59)
+03-20 13:42:37.403  3737  3737 E AndroidRuntime: 	at android.animation.PropertyValuesHolder$FloatPropertyValuesHolder.setAnimatedValue(PropertyValuesHolder.java:1379)
+
+Change-Id: I2dd872ccd79858ae706883d70d038da56deeb4e1
+Signed-off-by: NurKeinNeid <nurkeinneid@derpfest.org>
+Signed-off-by: Pranav Vashi <neobuddy89@gmail.com>
+---
+ src/com/android/launcher3/LauncherAnimUtils.java | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/src/com/android/launcher3/LauncherAnimUtils.java b/src/com/android/launcher3/LauncherAnimUtils.java
+index a67017d..b46a12e 100644
+--- a/src/com/android/launcher3/LauncherAnimUtils.java
++++ b/src/com/android/launcher3/LauncherAnimUtils.java
+@@ -89,16 +89,19 @@ public class LauncherAnimUtils {
+ 
+         @Override
+         public void setValue(View view, float scale) {
++            // A bad scale wedges the system trying to apply it, so fall back to 1. Held in a
++            // local because the value is captured by the cross-thread post below.
++            final float safeScale = Float.isNaN(scale) || Float.isInfinite(scale) ? 1.0f : scale;
+             try {
+                 if (view.getHandler() != null
+                         && view.getHandler().getLooper() != android.os.Looper.myLooper()) {
+                     view.post(() -> {
+-                        view.setScaleX(scale);
+-                        view.setScaleY(scale);
++                        view.setScaleX(safeScale);
++                        view.setScaleY(safeScale);
+                     });
+                 } else {
+-                    view.setScaleX(scale);
+-                    view.setScaleY(scale);
++                    view.setScaleX(safeScale);
++                    view.setScaleY(safeScale);
+                 }
+             } catch (RuntimeException e) {
+                 // Check if the class name matches the hidden Android exception
+-- 
+2.34.1
+
